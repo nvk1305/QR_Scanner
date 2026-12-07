@@ -185,6 +185,7 @@ async function upsertInFirebase(tileId, qrNumber) {
       qrNumber,
       tileId,
       firstScannedAt: serverTimestamp(),
+      firstScannedClientIso: nowIso,
       lastScannedAt: serverTimestamp(),
       lastScannedClientIso: nowIso,
       scanCount: 1,

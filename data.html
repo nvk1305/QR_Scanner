@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1020" />
+  <title>QR Tile Data — All Scan Records</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="module" src="./data.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">QR</div>
+        <div>
+          <h1>QR Scan Data</h1>
+          <p class="subtitle">Row-level view of all tiles, QR numbers, and timestamps</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div id="connection-pill" class="connection-pill demo" role="status">
+          <span class="conn-dot" aria-hidden="true"></span>
+          <span id="connection-text">Connecting...</span>
+        </div>
+        <a href="./index.html" class="btn btn-secondary btn-nav">← Scanner</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="data-panel" aria-label="All QR Scan Records">
+        <div class="data-toolbar">
+          <div class="data-filters">
+            <input
+              id="search-input"
+              class="input search-input"
+              type="search"
+              placeholder="Search QR number..."
+              aria-label="Search QR number"
+            />
+            <select id="tile-filter" class="input select-input" aria-label="Filter by tile">
+              <option value="all">All Tiles (01–20)</option>
+            </select>
+            <select id="sort-select" class="input select-input" aria-label="Sort records">
+              <option value="last_desc">Sort: Last Scanned (Newest)</option>
+              <option value="first_desc">Sort: First Scanned (Newest)</option>
+              <option value="tile_asc">Sort: Tile (01 → 20)</option>
+              <option value="qr_asc">Sort: QR Number (A → Z)</option>
+              <option value="scans_desc">Sort: Scan Count (High → Low)</option>
+            </select>
+          </div>
+
+          <div class="data-actions">
+            <span id="row-count" class="row-count-pill">0 rows</span>
+            <button id="export-csv-btn" class="btn btn-primary btn-sm" type="button">Export CSV</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="records-table">
+            <thead>
+              <tr>
+                <th>Tile</th>
+                <th>QR Number</th>
+                <th>Scan Count</th>
+                <th>First Scanned</th>
+                <th>Last Scanned</th>
+                <th>Timestamp (ISO)</th>
+              </tr>
+            </thead>
+            <tbody id="records-tbody">
+              <tr>
+                <td colspan="6" class="empty-state">Loading records from Firebase...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+</body>
+</html>
