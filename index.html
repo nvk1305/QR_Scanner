@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1020" />
+  <title>QR Tile Scanner</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">QR</div>
+        <div>
+          <h1>QR Tile Scanner</h1>
+          <p class="subtitle">Tap any tile to scan &amp; save timestamp</p>
+        </div>
+      </div>
+
+      <div id="connection-pill" class="connection-pill demo" role="status">
+        <span class="conn-dot" aria-hidden="true"></span>
+        <span id="connection-text">Connecting...</span>
+      </div>
+    </header>
+
+    <div id="setup-banner" class="setup-banner hidden" role="region" aria-label="Firebase setup notice">
+      <strong>Firebase not configured yet:</strong> Running in local demo mode. Add your Firebase Web App config to
+      <code>firebase-config.js</code> to save scans to Cloud Firestore.
+    </div>
+
+    <main>
+      <section aria-label="20 QR Scanner Tiles">
+        <div id="tiles-grid" class="tiles-grid" role="list"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile-friendly Scanner Modal -->
+  <div id="scanner-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span id="modal-tile-badge" class="tile-badge">Tile 01</span>
+          <h2 id="modal-title">Scan QR Number</h2>
+        </div>
+        <button id="close-modal-btn" class="icon-btn" type="button" aria-label="Close scanner">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="camera-box">
+          <div id="qr-reader" class="qr-reader"></div>
+          <div class="camera-controls">
+            <button id="start-camera-btn" class="btn btn-primary" type="button">Start Camera</button>
+            <button id="stop-camera-btn" class="btn btn-secondary hidden" type="button">Stop Camera</button>
+            <span id="camera-status" class="camera-status">Camera idle</span>
+          </div>
+        </div>
+
+        <form id="manual-scan-form" class="manual-form">
+          <label for="qr-input" class="field-label">Manual / USB QR Scanner Input</label>
+          <div class="manual-row">
+            <input
+              id="qr-input"
+              class="input"
+              type="text"
+              inputmode="text"
+              enterkeyhint="done"
+              placeholder="Scan or enter QR number"
+              autocomplete="off"
+              required
+            />
+            <button id="submit-scan-btn" class="btn btn-primary" type="submit">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+</body>
+</html>
