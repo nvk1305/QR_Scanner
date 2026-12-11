@@ -117,9 +117,7 @@ function computeUserLeaderboard(records) {
     userMap.set(qr, entry);
   }
 
-  const allUsers = Array.from(userMap.values());
-  const finishers = allUsers
-    .filter((u) => u.visitedStalls.size === TILE_COUNT)
+  const allUsers = Array.from(userMap.values())
     .map((u) => {
       const hasTimes = Number.isFinite(u.firstScanMs) && u.lastScanMs > 0;
       const totalTimeMs = hasTimes ? Math.max(0, u.lastScanMs - u.firstScanMs) : 0;
@@ -132,15 +130,20 @@ function computeUserLeaderboard(records) {
       };
     })
     .sort((a, b) => {
+      if (b.stallsVisited !== a.stallsVisited) return b.stallsVisited - a.stallsVisited;
       if (a.totalTimeMs !== b.totalTimeMs) return a.totalTimeMs - b.totalTimeMs;
       return a.lastScanMs - b.lastScanMs;
     });
 
+  const finishers = allUsers.filter((u) => u.stallsVisited === TILE_COUNT);
+
   return {
-    topFinishers: finishers.slice(0, TOP_USER_LIMIT),
+    topUsers: allUsers.slice(0, TOP_USER_LIMIT),
     completedCount: finishers.length,
     totalUsers: allUsers.length,
-    fastestTime: finishers[0] ? formatDuration(finishers[0].totalTimeMs) : '—',
+    fastestTime: finishers[0]
+      ? formatDuration(finishers[0].totalTimeMs)
+      : (allUsers[0] ? `${allUsers[0].stallsVisited}/${TILE_COUNT} (${formatDuration(allUsers[0].totalTimeMs)})` : '—'),
   };
 }
 
@@ -199,19 +202,17 @@ function computeStallStats(records) {
 function renderUserLeaderboard(userStats) {
   userLeaderboardList.innerHTML = '';
 
-  if (userStats.topFinishers.length === 0) {
+  if (userStats.topUsers.length === 0) {
     const empty = document.createElement('div');
     empty.className = 'lb-empty';
-    empty.textContent = `No user has visited all ${TILE_COUNT} stalls yet. (${userStats.totalUsers} active ${userStats.totalUsers === 1 ? 'visitor' : 'visitors'} in progress)`;
+    empty.textContent = 'No user scans recorded yet.';
     userLeaderboardList.appendChild(empty);
     return;
   }
 
-  const maxTimeMs = userStats.topFinishers[userStats.topFinishers.length - 1].totalTimeMs || 1;
-
-  userStats.topFinishers.forEach((user, index) => {
+  userStats.topUsers.forEach((user, index) => {
     const rank = index + 1;
-    const pct = maxTimeMs > 0 ? Math.max(12, Math.round((user.totalTimeMs / maxTimeMs) * 100)) : 100;
+    const pct = Math.round((user.stallsVisited / TILE_COUNT) * 100);
 
     const row = document.createElement('div');
     row.className = `lb-row${rank <= 3 ? ` rank-${rank}` : ''}`;
@@ -231,11 +232,11 @@ function renderUserLeaderboard(userStats) {
     nameEl.className = 'lb-name mono';
     nameEl.textContent = `QR: ${user.qrNumber}`;
 
-    const timeEl = document.createElement('div');
-    timeEl.className = 'lb-count';
-    timeEl.textContent = formatDuration(user.totalTimeMs);
+    const scoreEl = document.createElement('div');
+    scoreEl.className = 'lb-count';
+    scoreEl.textContent = `${user.stallsVisited}/${TILE_COUNT} · ${formatDuration(user.totalTimeMs)}`;
 
-    headerEl.append(nameEl, timeEl);
+    headerEl.append(nameEl, scoreEl);
 
     const barTrack = document.createElement('div');
     barTrack.className = 'lb-bar-track';
@@ -247,7 +248,9 @@ function renderUserLeaderboard(userStats) {
 
     const metaEl = document.createElement('div');
     metaEl.className = 'lb-meta';
-    metaEl.textContent = `${user.stallsVisited}/${TILE_COUNT} stalls · ${formatTime(user.firstScanMs)} → ${formatTime(user.lastScanMs)}`;
+    metaEl.textContent = user.stallsVisited > 1
+      ? `Elapsed: ${formatDuration(user.totalTimeMs)} · ${formatTime(user.firstScanMs)} → ${formatTime(user.lastScanMs)}`
+      : `Started: ${formatTime(user.firstScanMs)}`;
 
     mainEl.append(headerEl, barTrack, metaEl);
     row.append(rankEl, mainEl);
@@ -316,7 +319,7 @@ function renderActiveView(records) {
     kpi1Value.textContent = String(userStats.completedCount);
     kpi2Label.textContent = 'Total Visitors';
     kpi2Value.textContent = String(userStats.totalUsers);
-    kpi3Label.textContent = 'Fastest Time';
+    kpi3Label.textContent = userStats.completedCount > 0 ? 'Fastest Time (17/17)' : 'Current Leader';
     kpi3Value.textContent = userStats.fastestTime;
   } else {
     kpi1Label.textContent = 'Total Stall Scans';
