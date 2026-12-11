@@ -767,3 +767,37 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+.lb-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 4px;
+}
+
+.lb-tab {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 8px 12px;
+  border-radius: 9px;
+  cursor: pointer;
+  min-height: 38px;
+}
+
+.lb-tab.active {
+  background: var(--primary);
+  color: var(--text);
+}
+
+.lb-empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 28px 14px;
+  font-size: 0.9rem;
+}

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0b1020" />
-  <title>Stall Leaderboard — QR Tile Scanner</title>
+  <title>Leaderboard — QR Tile Scanner</title>
   <link rel="stylesheet" href="./styles.css" />
   <script type="module" src="./leaderboard.js"></script>
 </head>
@@ -14,8 +14,8 @@
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">QR</div>
         <div>
-          <h1>Stall Leaderboard</h1>
-          <p class="subtitle">Unique scan count at each stall</p>
+          <h1>Event Leaderboard</h1>
+          <p class="subtitle">Top 15 finishers &amp; live stall scan counts</p>
         </div>
       </div>
 
@@ -31,6 +31,15 @@
 
     <main>
       <section class="lb-controls" aria-label="Leaderboard controls">
+        <div class="lb-tabs" role="tablist" aria-label="Leaderboard view">
+          <button id="tab-users" class="lb-tab active" type="button" role="tab" aria-selected="true">
+            Top 15 Users (All Stalls)
+          </button>
+          <button id="tab-stalls" class="lb-tab" type="button" role="tab" aria-selected="false">
+            Stall Leaderboard
+          </button>
+        </div>
+
         <div class="lb-control-group">
           <label for="refresh-mode" class="sr-only">Refresh mode</label>
           <select id="refresh-mode" class="input select-input" aria-label="Refresh mode">
@@ -41,26 +50,30 @@
           </select>
           <button id="refresh-now-btn" class="btn btn-secondary btn-sm" type="button">Refresh Now</button>
           <button id="copy-link-btn" class="btn btn-primary btn-sm" type="button">Copy Share Link</button>
+          <span id="last-updated" class="row-count-pill">Updated: —</span>
         </div>
-        <span id="last-updated" class="row-count-pill">Updated: —</span>
       </section>
 
       <section class="lb-summary" aria-label="Event summary">
         <div class="lb-kpi">
-          <span class="lb-kpi-label">Total Stall Scans</span>
-          <strong id="kpi-total-scans">0</strong>
+          <span id="kpi-1-label" class="lb-kpi-label">Completed (17/17 Stalls)</span>
+          <strong id="kpi-1-value">0</strong>
         </div>
         <div class="lb-kpi">
-          <span class="lb-kpi-label">Unique Visitors</span>
-          <strong id="kpi-unique-visitors">0</strong>
+          <span id="kpi-2-label" class="lb-kpi-label">Unique Visitors</span>
+          <strong id="kpi-2-value">0</strong>
         </div>
         <div class="lb-kpi">
-          <span class="lb-kpi-label">Leading Stall</span>
-          <strong id="kpi-top-stall" class="lb-kpi-text">—</strong>
+          <span id="kpi-3-label" class="lb-kpi-label">Fastest Time</span>
+          <strong id="kpi-3-value" class="lb-kpi-text">—</strong>
         </div>
       </section>
 
-      <section class="data-panel" aria-label="Ranked stalls">
+      <section id="users-panel" class="data-panel" aria-label="Top 15 Users Leaderboard">
+        <div id="user-leaderboard-list" class="lb-list" role="list"></div>
+      </section>
+
+      <section id="stalls-panel" class="data-panel hidden" aria-label="Ranked stalls">
         <div id="leaderboard-list" class="lb-list" role="list"></div>
       </section>
     </main>

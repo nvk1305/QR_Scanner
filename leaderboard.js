@@ -6,20 +6,31 @@ import {
   ref,
 } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js';
 import { firebaseConfig, isFirebaseConfigured } from './firebase-config.js';
-import { TILE_NAMES } from './tiles-config.js';
+import { TILE_COUNT, TILE_NAMES } from './tiles-config.js';
 
 const COLLECTION_NAME = 'qr_scans';
+const TOP_USER_LIMIT = 15;
 
 const connectionPill = document.getElementById('connection-pill');
 const connectionText = document.getElementById('connection-text');
+const tabUsersBtn = document.getElementById('tab-users');
+const tabStallsBtn = document.getElementById('tab-stalls');
+const usersPanel = document.getElementById('users-panel');
+const stallsPanel = document.getElementById('stalls-panel');
+
 const refreshModeSelect = document.getElementById('refresh-mode');
 const refreshNowBtn = document.getElementById('refresh-now-btn');
 const copyLinkBtn = document.getElementById('copy-link-btn');
 const lastUpdatedEl = document.getElementById('last-updated');
 
-const kpiTotalScans = document.getElementById('kpi-total-scans');
-const kpiUniqueVisitors = document.getElementById('kpi-unique-visitors');
-const kpiTopStall = document.getElementById('kpi-top-stall');
+const kpi1Label = document.getElementById('kpi-1-label');
+const kpi1Value = document.getElementById('kpi-1-value');
+const kpi2Label = document.getElementById('kpi-2-label');
+const kpi2Value = document.getElementById('kpi-2-value');
+const kpi3Label = document.getElementById('kpi-3-label');
+const kpi3Value = document.getElementById('kpi-3-value');
+
+const userLeaderboardList = document.getElementById('user-leaderboard-list');
 const leaderboardList = document.getElementById('leaderboard-list');
 const toastContainer = document.getElementById('toast-container');
 
@@ -27,6 +38,7 @@ let db = null;
 let unsubscribeLive = null;
 let pollTimer = null;
 let latestRecords = [];
+let activeView = new URLSearchParams(window.location.search).get('view') === 'stalls' ? 'stalls' : 'users';
 
 function setConnectionStatus(status, label) {
   connectionPill.className = `connection-pill ${status}`;
@@ -41,7 +53,14 @@ function showToast(message, type = 'info') {
   setTimeout(() => toast.remove(), 3500);
 }
 
-function getTimeMs(record) {
+function getScanTimeMs(record, preferFirst = false) {
+  if (preferFirst) {
+    if (typeof record.firstScannedAt === 'number') return record.firstScannedAt;
+    if (record.firstScannedClientIso) {
+      const ms = new Date(record.firstScannedClientIso).getTime();
+      if (!Number.isNaN(ms)) return ms;
+    }
+  }
   if (typeof record.lastScannedAt === 'number') return record.lastScannedAt;
   if (record.lastScannedClientIso) {
     const ms = new Date(record.lastScannedClientIso).getTime();
@@ -51,12 +70,78 @@ function getTimeMs(record) {
 }
 
 function formatTime(ms) {
-  if (!ms) return 'No scans yet';
-  return `Last: ${new Date(ms).toLocaleTimeString(undefined, {
+  if (!ms) return '—';
+  return new Date(ms).toLocaleTimeString(undefined, {
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',
-  })}`;
+  });
+}
+
+function formatDuration(ms) {
+  const totalSeconds = Math.max(0, Math.round(ms / 1000));
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+
+  if (hours > 0) {
+    return `${hours}h ${String(minutes).padStart(2, '0')}m ${String(seconds).padStart(2, '0')}s`;
+  }
+  if (minutes > 0) {
+    return `${minutes}m ${String(seconds).padStart(2, '0')}s`;
+  }
+  return `${seconds}s`;
+}
+
+function computeUserLeaderboard(records) {
+  const userMap = new Map();
+
+  for (const record of records) {
+    const qr = record.qrNumber ? String(record.qrNumber).trim() : '';
+    const tileId = Number(record.tileId);
+    if (!qr || tileId < 1 || tileId > TILE_COUNT) continue;
+
+    const ts = getScanTimeMs(record, true);
+    const entry = userMap.get(qr) || {
+      qrNumber: qr,
+      visitedStalls: new Set(),
+      firstScanMs: Infinity,
+      lastScanMs: 0,
+    };
+
+    entry.visitedStalls.add(tileId);
+    if (ts > 0) {
+      entry.firstScanMs = Math.min(entry.firstScanMs, ts);
+      entry.lastScanMs = Math.max(entry.lastScanMs, ts);
+    }
+    userMap.set(qr, entry);
+  }
+
+  const allUsers = Array.from(userMap.values());
+  const finishers = allUsers
+    .filter((u) => u.visitedStalls.size === TILE_COUNT)
+    .map((u) => {
+      const hasTimes = Number.isFinite(u.firstScanMs) && u.lastScanMs > 0;
+      const totalTimeMs = hasTimes ? Math.max(0, u.lastScanMs - u.firstScanMs) : 0;
+      return {
+        qrNumber: u.qrNumber,
+        stallsVisited: u.visitedStalls.size,
+        firstScanMs: hasTimes ? u.firstScanMs : 0,
+        lastScanMs: hasTimes ? u.lastScanMs : 0,
+        totalTimeMs,
+      };
+    })
+    .sort((a, b) => {
+      if (a.totalTimeMs !== b.totalTimeMs) return a.totalTimeMs - b.totalTimeMs;
+      return a.lastScanMs - b.lastScanMs;
+    });
+
+  return {
+    topFinishers: finishers.slice(0, TOP_USER_LIMIT),
+    completedCount: finishers.length,
+    totalUsers: allUsers.length,
+    fastestTime: finishers[0] ? formatDuration(finishers[0].totalTimeMs) : '—',
+  };
 }
 
 function computeStallStats(records) {
@@ -81,7 +166,7 @@ function computeStallStats(records) {
     stall.uniqueQrs.add(qr);
     allUniqueQrs.add(qr);
 
-    const ts = getTimeMs(record);
+    const ts = getScanTimeMs(record, false);
     if (ts > stall.lastScanMs) {
       stall.lastScanMs = ts;
     }
@@ -111,20 +196,71 @@ function computeStallStats(records) {
   };
 }
 
-function renderLeaderboard(records) {
-  latestRecords = records;
-  const { ranked, totalScans, uniqueVisitors, topStall, maxCount } = computeStallStats(records);
+function renderUserLeaderboard(userStats) {
+  userLeaderboardList.innerHTML = '';
 
-  kpiTotalScans.textContent = String(totalScans);
-  kpiUniqueVisitors.textContent = String(uniqueVisitors);
-  kpiTopStall.textContent = topStall;
-  lastUpdatedEl.textContent = `Updated: ${new Date().toLocaleTimeString()}`;
+  if (userStats.topFinishers.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'lb-empty';
+    empty.textContent = `No user has visited all ${TILE_COUNT} stalls yet. (${userStats.totalUsers} active ${userStats.totalUsers === 1 ? 'visitor' : 'visitors'} in progress)`;
+    userLeaderboardList.appendChild(empty);
+    return;
+  }
 
+  const maxTimeMs = userStats.topFinishers[userStats.topFinishers.length - 1].totalTimeMs || 1;
+
+  userStats.topFinishers.forEach((user, index) => {
+    const rank = index + 1;
+    const pct = maxTimeMs > 0 ? Math.max(12, Math.round((user.totalTimeMs / maxTimeMs) * 100)) : 100;
+
+    const row = document.createElement('div');
+    row.className = `lb-row${rank <= 3 ? ` rank-${rank}` : ''}`;
+    row.setAttribute('role', 'listitem');
+
+    const rankEl = document.createElement('div');
+    rankEl.className = 'lb-rank';
+    rankEl.textContent = `#${rank}`;
+
+    const mainEl = document.createElement('div');
+    mainEl.className = 'lb-main';
+
+    const headerEl = document.createElement('div');
+    headerEl.className = 'lb-row-top';
+
+    const nameEl = document.createElement('div');
+    nameEl.className = 'lb-name mono';
+    nameEl.textContent = `QR: ${user.qrNumber}`;
+
+    const timeEl = document.createElement('div');
+    timeEl.className = 'lb-count';
+    timeEl.textContent = formatDuration(user.totalTimeMs);
+
+    headerEl.append(nameEl, timeEl);
+
+    const barTrack = document.createElement('div');
+    barTrack.className = 'lb-bar-track';
+
+    const barFill = document.createElement('div');
+    barFill.className = 'lb-bar-fill';
+    barFill.style.width = `${pct}%`;
+    barTrack.appendChild(barFill);
+
+    const metaEl = document.createElement('div');
+    metaEl.className = 'lb-meta';
+    metaEl.textContent = `${user.stallsVisited}/${TILE_COUNT} stalls · ${formatTime(user.firstScanMs)} → ${formatTime(user.lastScanMs)}`;
+
+    mainEl.append(headerEl, barTrack, metaEl);
+    row.append(rankEl, mainEl);
+    userLeaderboardList.appendChild(row);
+  });
+}
+
+function renderStallLeaderboard(stallStats) {
   leaderboardList.innerHTML = '';
 
-  ranked.forEach((stall, index) => {
+  stallStats.ranked.forEach((stall, index) => {
     const rank = index + 1;
-    const pct = maxCount > 0 ? Math.round((stall.count / maxCount) * 100) : 0;
+    const pct = stallStats.maxCount > 0 ? Math.round((stall.count / stallStats.maxCount) * 100) : 0;
 
     const row = document.createElement('div');
     row.className = `lb-row${rank <= 3 && stall.count > 0 ? ` rank-${rank}` : ''}`;
@@ -160,7 +296,7 @@ function renderLeaderboard(records) {
 
     const metaEl = document.createElement('div');
     metaEl.className = 'lb-meta';
-    metaEl.textContent = formatTime(stall.lastScanMs);
+    metaEl.textContent = stall.lastScanMs ? `Last: ${formatTime(stall.lastScanMs)}` : 'No scans yet';
 
     mainEl.append(headerEl, barTrack, metaEl);
     row.append(rankEl, mainEl);
@@ -168,12 +304,58 @@ function renderLeaderboard(records) {
   });
 }
 
+function renderActiveView(records) {
+  latestRecords = records;
+  const userStats = computeUserLeaderboard(records);
+  const stallStats = computeStallStats(records);
+
+  lastUpdatedEl.textContent = `Updated: ${new Date().toLocaleTimeString()}`;
+
+  if (activeView === 'users') {
+    kpi1Label.textContent = `Completed (${TILE_COUNT}/${TILE_COUNT} Stalls)`;
+    kpi1Value.textContent = String(userStats.completedCount);
+    kpi2Label.textContent = 'Total Visitors';
+    kpi2Value.textContent = String(userStats.totalUsers);
+    kpi3Label.textContent = 'Fastest Time';
+    kpi3Value.textContent = userStats.fastestTime;
+  } else {
+    kpi1Label.textContent = 'Total Stall Scans';
+    kpi1Value.textContent = String(stallStats.totalScans);
+    kpi2Label.textContent = 'Unique Visitors';
+    kpi2Value.textContent = String(stallStats.uniqueVisitors);
+    kpi3Label.textContent = 'Leading Stall';
+    kpi3Value.textContent = stallStats.topStall;
+  }
+
+  renderUserLeaderboard(userStats);
+  renderStallLeaderboard(stallStats);
+}
+
+function setActiveView(view) {
+  activeView = view;
+  const isUsers = view === 'users';
+
+  tabUsersBtn.classList.toggle('active', isUsers);
+  tabUsersBtn.setAttribute('aria-selected', String(isUsers));
+  tabStallsBtn.classList.toggle('active', !isUsers);
+  tabStallsBtn.setAttribute('aria-selected', String(!isUsers));
+
+  usersPanel.classList.toggle('hidden', !isUsers);
+  stallsPanel.classList.toggle('hidden', isUsers);
+
+  const url = new URL(window.location.href);
+  url.searchParams.set('view', view);
+  window.history.replaceState({}, '', url);
+
+  renderActiveView(latestRecords);
+}
+
 async function fetchOnce() {
   if (!db) return;
   try {
     const snapshot = await get(ref(db, COLLECTION_NAME));
     const val = snapshot.val() || {};
-    renderLeaderboard(Object.values(val));
+    renderActiveView(Object.values(val));
   } catch (err) {
     setConnectionStatus('error', 'Firebase Error');
     showToast(err?.message || 'Failed to refresh leaderboard', 'error');
@@ -203,7 +385,7 @@ function applyRefreshMode() {
       ref(db, COLLECTION_NAME),
       (snapshot) => {
         const val = snapshot.val() || {};
-        renderLeaderboard(Object.values(val));
+        renderActiveView(Object.values(val));
       },
       (err) => {
         setConnectionStatus('error', 'Firebase Error');
@@ -232,7 +414,7 @@ async function copyShareLink() {
 }
 
 function init() {
-  renderLeaderboard([]);
+  setActiveView(activeView);
 
   if (!isFirebaseConfigured(firebaseConfig)) {
     setConnectionStatus('demo', 'Not Configured');
@@ -249,6 +431,8 @@ function init() {
   }
 }
 
+tabUsersBtn.addEventListener('click', () => setActiveView('users'));
+tabStallsBtn.addEventListener('click', () => setActiveView('stalls'));
 refreshModeSelect.addEventListener('change', applyRefreshMode);
 refreshNowBtn.addEventListener('click', fetchOnce);
 copyLinkBtn.addEventListener('click', copyShareLink);
