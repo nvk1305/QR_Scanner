@@ -175,19 +175,21 @@ body {
 .tile-top {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   gap: 6px;
 }
 
 .tile-badge {
   font-size: 0.74rem;
   font-weight: 700;
-  padding: 3px 8px;
-  border-radius: 999px;
+  line-height: 1.25;
+  padding: 4px 8px;
+  border-radius: 10px;
   background: rgba(79, 140, 255, 0.16);
   color: #a7c5ff;
   border: 1px solid rgba(79, 140, 255, 0.35);
-  white-space: nowrap;
+  white-space: normal;
+  word-break: break-word;
 }
 
 .status-dot {

@@ -5,9 +5,9 @@ import {
   ref,
 } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js';
 import { firebaseConfig, isFirebaseConfigured } from './firebase-config.js';
+import { TILE_COUNT, getTileName } from './tiles-config.js';
 
 const COLLECTION_NAME = 'qr_scans';
-const TILE_COUNT = 20;
 
 const connectionPill = document.getElementById('connection-pill');
 const connectionText = document.getElementById('connection-text');
@@ -21,10 +21,11 @@ const toastContainer = document.getElementById('toast-container');
 
 let allRecords = [];
 
-function formatTileLabel(tileId) {
+function formatTileLabel(tileId, tileName) {
+  if (tileName) return tileName;
   const num = Number(tileId);
   if (!Number.isFinite(num)) return '—';
-  return `Tile ${String(num).padStart(2, '0')}`;
+  return getTileName(num);
 }
 
 function getTimeMs(value, fallbackIso) {
@@ -137,7 +138,7 @@ function renderTable() {
     const tileTd = document.createElement('td');
     const tileBadge = document.createElement('span');
     tileBadge.className = 'tile-badge';
-    tileBadge.textContent = formatTileLabel(record.tileId);
+    tileBadge.textContent = formatTileLabel(record.tileId, record.tileName);
     tileTd.appendChild(tileBadge);
 
     const qrTd = document.createElement('td');
@@ -185,7 +186,7 @@ function exportCsv() {
     headers.join(','),
     ...rows.map((r) => [
       r.tileId,
-      formatTileLabel(r.tileId),
+      formatTileLabel(r.tileId, r.tileName),
       r.qrNumber,
       r.scanCount ?? 1,
       formatTimestamp(r.firstScannedAt, r.firstScannedClientIso),

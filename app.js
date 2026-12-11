@@ -7,9 +7,9 @@ import {
   serverTimestamp,
 } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js';
 import { firebaseConfig, isFirebaseConfigured } from './firebase-config.js';
+import { TILE_COUNT, getTileName } from './tiles-config.js';
 
 const COLLECTION_NAME = 'qr_scans';
-const TILE_COUNT = 20;
 
 const tilesGrid = document.getElementById('tiles-grid');
 const connectionPill = document.getElementById('connection-pill');
@@ -41,7 +41,7 @@ let tileScans = new Map();
 const demoRecords = new Map();
 
 function formatTileLabel(tileId) {
-  return `Tile ${String(tileId).padStart(2, '0')}`;
+  return getTileName(tileId);
 }
 
 function toDbKey(qrNumber) {
@@ -174,6 +174,7 @@ async function upsertInFirebase(tileId, qrNumber) {
       return {
         ...current,
         tileId,
+        tileName: getTileName(tileId),
         lastScannedAt: serverTimestamp(),
         lastScannedClientIso: nowIso,
         scanCount: Number(current.scanCount || 1) + 1,
@@ -184,6 +185,7 @@ async function upsertInFirebase(tileId, qrNumber) {
     return {
       qrNumber,
       tileId,
+      tileName: getTileName(tileId),
       firstScannedAt: serverTimestamp(),
       firstScannedClientIso: nowIso,
       lastScannedAt: serverTimestamp(),
