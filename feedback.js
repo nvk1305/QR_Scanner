@@ -1,10 +1,3 @@
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
-import {
-  getDatabase,
-  push,
-  ref,
-  serverTimestamp,
-} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js';
 import {
   feedbackFirebaseConfig,
   isFeedbackFirebaseConfigured,
@@ -44,7 +37,6 @@ const successSummary = document.getElementById('success-summary');
 const anotherResponseBtn = document.getElementById('another-response-btn');
 const toastContainer = document.getElementById('toast-container');
 
-let db = null;
 let useFirebase = false;
 let isSubmitting = false;
 
@@ -204,6 +196,35 @@ function saveDemoFeedback(payload) {
   localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(existing));
 }
 
+async function postFeedbackToFirebase(payload) {
+  const baseUrl = feedbackFirebaseConfig.databaseURL.replace(/\/+$/, '');
+  const endpoint = `${baseUrl}/${FEEDBACK_COLLECTION}.json`;
+
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      ...payload,
+      submittedAt: { '.sv': 'timestamp' },
+    }),
+  });
+
+  if (!response.ok) {
+    let errorMessage = `HTTP ${response.status}`;
+    try {
+      const errBody = await response.json();
+      if (errBody?.error) errorMessage = errBody.error;
+    } catch {
+      // Ignore non-JSON error body
+    }
+    throw new Error(errorMessage);
+  }
+
+  return response.json();
+}
+
 async function handleSubmit(event) {
   event.preventDefault();
   if (isSubmitting) return;
@@ -231,11 +252,8 @@ async function handleSubmit(event) {
   submitBtn.textContent = 'Submitting...';
 
   try {
-    if (useFirebase && db) {
-      await push(ref(db, FEEDBACK_COLLECTION), {
-        ...payload,
-        submittedAt: serverTimestamp(),
-      });
+    if (useFirebase) {
+      await postFeedbackToFirebase(payload);
     } else {
       saveDemoFeedback(payload);
     }
@@ -278,16 +296,8 @@ function initFirebase() {
     return;
   }
 
-  try {
-    const app = initializeApp(feedbackFirebaseConfig);
-    db = getDatabase(app);
-    useFirebase = true;
-    setConnectionStatus('connected', 'Firebase Live');
-  } catch (err) {
-    useFirebase = false;
-    setConnectionStatus('error', 'Firebase Error');
-    showToast(err?.message || 'Failed to initialize Firebase', 'error');
-  }
+  useFirebase = true;
+  setConnectionStatus('connected', 'Ready');
 }
 
 attendeeInput.addEventListener('input', () => {
