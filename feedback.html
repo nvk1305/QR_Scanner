@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f6f8fc" />
+  <title>INSYTE 2026 — Event Feedback</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="module" src="./feedback.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">FB</div>
+        <div>
+          <h1>INSYTE 2026</h1>
+          <p class="subtitle">Event Feedback Form</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div id="connection-pill" class="connection-pill demo" role="status">
+          <span class="conn-dot" aria-hidden="true"></span>
+          <span id="connection-text">Connecting...</span>
+        </div>
+      </div>
+    </header>
+
+    <div id="setup-banner" class="setup-banner hidden" role="region" aria-label="Firebase setup notice">
+      <strong>Demo Mode:</strong> Firebase is not configured. Submissions will be saved locally in this browser.
+    </div>
+
+    <main class="feedback-main">
+      <section id="feedback-card" class="feedback-card" aria-labelledby="feedback-heading">
+        <div class="feedback-header">
+          <span class="tile-badge">Event Survey</span>
+          <h2 id="feedback-heading">How was INSYTE 2026?</h2>
+          <p class="feedback-intro">
+            Share your quick feedback on how the overall event and day&#39;s activities were organised. It takes less than a minute.
+          </p>
+        </div>
+
+        <form id="feedback-form" class="feedback-form" novalidate>
+          <div class="form-group">
+            <label for="attendee-id" class="form-label">
+              Registration ID or Name <span class="required-mark" aria-hidden="true">*</span>
+            </label>
+            <input
+              id="attendee-id"
+              name="attendeeId"
+              type="text"
+              class="input form-input"
+              placeholder="e.g. REG-2026-042 or Alex Rivera"
+              maxlength="100"
+              autocomplete="name"
+              required
+            />
+            <p id="attendee-error" class="field-error hidden" role="alert"></p>
+          </div>
+
+          <fieldset class="ratings-fieldset">
+            <legend class="form-label">
+              Event Organisation Ratings <span class="required-mark" aria-hidden="true">*</span>
+            </legend>
+            <p class="field-hint">Tap a star from 1 (Poor) to 5 (Excellent)</p>
+
+            <div class="rating-list">
+              <div class="rating-item" data-rating-key="overallOrganization">
+                <div class="rating-item-head">
+                  <span class="rating-title" id="label-overallOrganization">Overall Event Organisation</span>
+                  <span class="rating-value" id="value-overallOrganization">Not rated</span>
+                </div>
+                <div
+                  class="star-group"
+                  role="radiogroup"
+                  aria-labelledby="label-overallOrganization"
+                  data-key="overallOrganization"
+                >
+                  <button type="button" class="star-btn" data-value="1" role="radio" aria-checked="false" aria-label="1 star">★</button>
+                  <button type="button" class="star-btn" data-value="2" role="radio" aria-checked="false" aria-label="2 stars">★</button>
+                  <button type="button" class="star-btn" data-value="3" role="radio" aria-checked="false" aria-label="3 stars">★</button>
+                  <button type="button" class="star-btn" data-value="4" role="radio" aria-checked="false" aria-label="4 stars">★</button>
+                  <button type="button" class="star-btn" data-value="5" role="radio" aria-checked="false" aria-label="5 stars">★</button>
+                </div>
+              </div>
+
+              <div class="rating-item" data-rating-key="scheduleCoordination">
+                <div class="rating-item-head">
+                  <span class="rating-title" id="label-scheduleCoordination">Schedule &amp; Event Coordination</span>
+                  <span class="rating-value" id="value-scheduleCoordination">Not rated</span>
+                </div>
+                <div
+                  class="star-group"
+                  role="radiogroup"
+                  aria-labelledby="label-scheduleCoordination"
+                  data-key="scheduleCoordination"
+                >
+                  <button type="button" class="star-btn" data-value="1" role="radio" aria-checked="false" aria-label="1 star">★</button>
+                  <button type="button" class="star-btn" data-value="2" role="radio" aria-checked="false" aria-label="2 stars">★</button>
+                  <button type="button" class="star-btn" data-value="3" role="radio" aria-checked="false" aria-label="3 stars">★</button>
+                  <button type="button" class="star-btn" data-value="4" role="radio" aria-checked="false" aria-label="4 stars">★</button>
+                  <button type="button" class="star-btn" data-value="5" role="radio" aria-checked="false" aria-label="5 stars">★</button>
+                </div>
+              </div>
+
+              <div class="rating-item" data-rating-key="venueAndFlow">
+                <div class="rating-item-head">
+                  <span class="rating-title" id="label-venueAndFlow">Venue, Setup &amp; Crowd Flow</span>
+                  <span class="rating-value" id="value-venueAndFlow">Not rated</span>
+                </div>
+                <div
+                  class="star-group"
+                  role="radiogroup"
+                  aria-labelledby="label-venueAndFlow"
+                  data-key="venueAndFlow"
+                >
+                  <button type="button" class="star-btn" data-value="1" role="radio" aria-checked="false" aria-label="1 star">★</button>
+                  <button type="button" class="star-btn" data-value="2" role="radio" aria-checked="false" aria-label="2 stars">★</button>
+                  <button type="button" class="star-btn" data-value="3" role="radio" aria-checked="false" aria-label="3 stars">★</button>
+                  <button type="button" class="star-btn" data-value="4" role="radio" aria-checked="false" aria-label="4 stars">★</button>
+                  <button type="button" class="star-btn" data-value="5" role="radio" aria-checked="false" aria-label="5 stars">★</button>
+                </div>
+              </div>
+
+              <div class="rating-item" data-rating-key="registrationExperience">
+                <div class="rating-item-head">
+                  <span class="rating-title" id="label-registrationExperience">Registration &amp; Check-in Experience</span>
+                  <span class="rating-value" id="value-registrationExperience">Not rated</span>
+                </div>
+                <div
+                  class="star-group"
+                  role="radiogroup"
+                  aria-labelledby="label-registrationExperience"
+                  data-key="registrationExperience"
+                >
+                  <button type="button" class="star-btn" data-value="1" role="radio" aria-checked="false" aria-label="1 star">★</button>
+                  <button type="button" class="star-btn" data-value="2" role="radio" aria-checked="false" aria-label="2 stars">★</button>
+                  <button type="button" class="star-btn" data-value="3" role="radio" aria-checked="false" aria-label="3 stars">★</button>
+                  <button type="button" class="star-btn" data-value="4" role="radio" aria-checked="false" aria-label="4 stars">★</button>
+                  <button type="button" class="star-btn" data-value="5" role="radio" aria-checked="false" aria-label="5 stars">★</button>
+                </div>
+              </div>
+
+              <div class="rating-item" data-rating-key="volunteerSupport">
+                <div class="rating-item-head">
+                  <span class="rating-title" id="label-volunteerSupport">Staff &amp; Volunteer Support</span>
+                  <span class="rating-value" id="value-volunteerSupport">Not rated</span>
+                </div>
+                <div
+                  class="star-group"
+                  role="radiogroup"
+                  aria-labelledby="label-volunteerSupport"
+                  data-key="volunteerSupport"
+                >
+                  <button type="button" class="star-btn" data-value="1" role="radio" aria-checked="false" aria-label="1 star">★</button>
+                  <button type="button" class="star-btn" data-value="2" role="radio" aria-checked="false" aria-label="2 stars">★</button>
+                  <button type="button" class="star-btn" data-value="3" role="radio" aria-checked="false" aria-label="3 stars">★</button>
+                  <button type="button" class="star-btn" data-value="4" role="radio" aria-checked="false" aria-label="4 stars">★</button>
+                  <button type="button" class="star-btn" data-value="5" role="radio" aria-checked="false" aria-label="5 stars">★</button>
+                </div>
+              </div>
+            </div>
+            <p id="ratings-error" class="field-error hidden" role="alert"></p>
+          </fieldset>
+
+          <div class="form-group">
+            <div class="label-row">
+              <label for="comments-box" class="form-label">Comments or Suggestions</label>
+              <span id="char-count" class="char-count">0 / 600</span>
+            </div>
+            <textarea
+              id="comments-box"
+              name="comments"
+              class="input form-textarea"
+              rows="4"
+              maxlength="600"
+              placeholder="What went well, and what could we improve for the next INSYTE event?"
+            ></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button id="submit-feedback-btn" type="submit" class="btn btn-primary btn-submit">
+              Submit Feedback
+            </button>
+          </div>
+        </form>
+
+        <div id="feedback-success" class="feedback-success hidden" role="status" aria-live="polite">
+          <div class="success-icon" aria-hidden="true">✓</div>
+          <h3>Thank you for your feedback!</h3>
+          <p id="success-summary">Your response has been recorded.</p>
+          <button id="another-response-btn" type="button" class="btn btn-secondary">
+            Submit Another Response
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+</body>
+</html>

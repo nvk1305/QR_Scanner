@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f6f8fc" />
+  <title>INSYTE 2026 — Feedback Responses</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
+  <script type="module" src="./feedback-responses.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">FB</div>
+        <div>
+          <h1>INSYTE 2026 — Feedback Responses</h1>
+          <p class="subtitle">Live event feedback &amp; Excel export</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div id="connection-pill" class="connection-pill demo" role="status">
+          <span class="conn-dot" aria-hidden="true"></span>
+          <span id="connection-text">Connecting...</span>
+        </div>
+        <a href="./feedback.html" class="btn btn-secondary btn-nav">Open Form</a>
+      </div>
+    </header>
+
+    <div id="setup-banner" class="setup-banner hidden" role="region" aria-label="Firebase setup notice">
+      <strong>Demo Mode:</strong> Firebase is not configured in <code>feedback-firebase-config.js</code>. Showing local browser responses.
+    </div>
+
+    <main>
+      <section class="fb-summary-grid" aria-label="Feedback summary">
+        <div class="fb-stat-card">
+          <span class="fb-stat-label">Total Responses</span>
+          <strong id="stat-total" class="fb-stat-value">0</strong>
+        </div>
+        <div class="fb-stat-card">
+          <span class="fb-stat-label">Overall Average</span>
+          <strong id="stat-overall-avg" class="fb-stat-value">—</strong>
+        </div>
+        <div class="fb-stat-card">
+          <span class="fb-stat-label">Event Organisation</span>
+          <strong id="stat-org-avg" class="fb-stat-value">—</strong>
+        </div>
+        <div class="fb-stat-card">
+          <span class="fb-stat-label">Schedule Coordination</span>
+          <strong id="stat-sched-avg" class="fb-stat-value">—</strong>
+        </div>
+        <div class="fb-stat-card">
+          <span class="fb-stat-label">Venue &amp; Flow</span>
+          <strong id="stat-venue-avg" class="fb-stat-value">—</strong>
+        </div>
+      </section>
+
+      <section class="data-panel" aria-label="Feedback responses table">
+        <div class="data-toolbar">
+          <div class="data-filters">
+            <input
+              id="search-input"
+              class="input search-input"
+              type="search"
+              placeholder="Search name, ID, or comment..."
+              aria-label="Search responses"
+            />
+            <select id="sort-select" class="input select-input" aria-label="Sort responses">
+              <option value="newest">Sort: Newest First</option>
+              <option value="oldest">Sort: Oldest First</option>
+              <option value="rating_desc">Sort: Highest Rating</option>
+              <option value="rating_asc">Sort: Lowest Rating</option>
+            </select>
+          </div>
+
+          <div class="data-actions">
+            <span id="row-count" class="row-count-pill">0 responses</span>
+            <button id="export-excel-btn" class="btn btn-primary btn-sm" type="button">
+              Download Excel (.xlsx)
+            </button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="records-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th class="sticky-col">Registration ID / Name</th>
+                <th>Overall Org</th>
+                <th>Schedule</th>
+                <th>Venue &amp; Flow</th>
+                <th>Registration</th>
+                <th>Staff Support</th>
+                <th>Avg</th>
+                <th>Comments</th>
+                <th>Submitted At</th>
+              </tr>
+            </thead>
+            <tbody id="responses-tbody">
+              <tr>
+                <td colspan="10" class="empty-state">Loading feedback responses...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+</body>
+</html>
