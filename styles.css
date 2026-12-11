@@ -855,3 +855,31 @@ body {
     box-shadow: var(--shadow-md);
   }
 }
+
+.btn-danger {
+  background: var(--pastel-rose-bg);
+  border-color: var(--pastel-rose-border);
+  color: var(--pastel-rose-text);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: #fecaca;
+}
+
+.sticky-col {
+  position: sticky;
+  left: 0;
+  background: var(--surface);
+  z-index: 2;
+  border-right: 1px solid var(--border);
+}
+
+.records-table th.sticky-col {
+  background: var(--surface-2);
+  z-index: 3;
+}
+
+.cell-ts {
+  font-size: 0.78rem;
+  color: var(--text);
+}

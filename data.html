@@ -15,7 +15,7 @@
         <div class="brand-icon" aria-hidden="true">QR</div>
         <div>
           <h1>INSYTE2026 Showcase — Data</h1>
-          <p class="subtitle">Row-level view of all tiles, QR numbers, and timestamps</p>
+          <p class="subtitle">User-level rows with timestamps across all 17 stalls</p>
         </div>
       </div>
 
@@ -30,7 +30,7 @@
     </header>
 
     <main>
-      <section class="data-panel" aria-label="All QR Scan Records">
+      <section class="data-panel" aria-label="User-level QR Scan Matrix">
         <div class="data-toolbar">
           <div class="data-filters">
             <input
@@ -40,39 +40,26 @@
               placeholder="Search QR number..."
               aria-label="Search QR number"
             />
-            <select id="tile-filter" class="input select-input" aria-label="Filter by tile">
-              <option value="all">All Tiles (1–17)</option>
-            </select>
-            <select id="sort-select" class="input select-input" aria-label="Sort records">
-              <option value="last_desc">Sort: Last Scanned (Newest)</option>
-              <option value="first_desc">Sort: First Scanned (Newest)</option>
-              <option value="tile_asc">Sort: Tile (1 → 17)</option>
+            <select id="sort-select" class="input select-input" aria-label="Sort users">
+              <option value="last_desc">Sort: Latest Scan (Newest)</option>
+              <option value="stalls_desc">Sort: Stalls Visited (High → Low)</option>
+              <option value="time_asc">Sort: Total Time (Fastest)</option>
               <option value="qr_asc">Sort: QR Number (A → Z)</option>
-              <option value="scans_desc">Sort: Scan Count (High → Low)</option>
             </select>
           </div>
 
           <div class="data-actions">
-            <span id="row-count" class="row-count-pill">0 rows</span>
+            <span id="row-count" class="row-count-pill">0 users</span>
             <button id="export-csv-btn" class="btn btn-primary btn-sm" type="button">Export CSV</button>
           </div>
         </div>
 
         <div class="table-wrap">
           <table class="records-table">
-            <thead>
-              <tr>
-                <th>Tile</th>
-                <th>QR Number</th>
-                <th>Scan Count</th>
-                <th>First Scanned</th>
-                <th>Last Scanned</th>
-                <th>Timestamp (ISO)</th>
-              </tr>
-            </thead>
+            <thead id="records-thead"></thead>
             <tbody id="records-tbody">
               <tr>
-                <td colspan="6" class="empty-state">Loading records from Firebase...</td>
+                <td colspan="21" class="empty-state">Loading records from Firebase...</td>
               </tr>
             </tbody>
           </table>
