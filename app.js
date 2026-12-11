@@ -22,9 +22,6 @@ const closeModalBtn = document.getElementById('close-modal-btn');
 const startCameraBtn = document.getElementById('start-camera-btn');
 const stopCameraBtn = document.getElementById('stop-camera-btn');
 const cameraStatus = document.getElementById('camera-status');
-const manualScanForm = document.getElementById('manual-scan-form');
-const qrInput = document.getElementById('qr-input');
-const submitScanBtn = document.getElementById('submit-scan-btn');
 const toastContainer = document.getElementById('toast-container');
 
 let db = null;
@@ -240,7 +237,6 @@ async function submitScan(tileId, rawQrNumber) {
   if (!qrNumber || isSubmittingScan) return;
 
   isSubmittingScan = true;
-  submitScanBtn.disabled = true;
 
   try {
     const result = useFirebase
@@ -272,18 +268,19 @@ async function submitScan(tileId, rawQrNumber) {
     showToast(err?.message || 'Failed to save QR scan', 'error');
   } finally {
     isSubmittingScan = false;
-    submitScanBtn.disabled = false;
   }
 }
 
 async function startCamera() {
   if (isScanningCamera) return;
   if (typeof window.Html5Qrcode === 'undefined') {
-    cameraStatus.textContent = 'Camera library unavailable — use manual input.';
+    cameraStatus.textContent = 'Camera library unavailable.';
+    startCameraBtn.classList.remove('hidden');
     return;
   }
 
   try {
+    startCameraBtn.classList.add('hidden');
     cameraStatus.textContent = 'Starting camera...';
     html5QrCode = new window.Html5Qrcode('qr-reader');
     await html5QrCode.start(
@@ -302,6 +299,8 @@ async function startCamera() {
     cameraStatus.textContent = 'Point camera at QR code';
   } catch (err) {
     cameraStatus.textContent = `Camera unavailable (${err?.message || 'permission denied'}).`;
+    startCameraBtn.classList.remove('hidden');
+    stopCameraBtn.classList.add('hidden');
     isScanningCamera = false;
   }
 }
@@ -329,10 +328,8 @@ async function stopCamera() {
 function openScannerModal(tileId) {
   activeTileId = tileId;
   modalTileBadge.textContent = formatTileLabel(tileId);
-  qrInput.value = '';
-  cameraStatus.textContent = 'Camera idle';
   scannerModal.classList.remove('hidden');
-  setTimeout(() => qrInput.focus(), 60);
+  startCamera();
 }
 
 async function closeScannerModal() {
@@ -375,12 +372,6 @@ function initApp() {
     showToast(err?.message || 'Failed to initialize Firebase', 'error');
   }
 }
-
-manualScanForm.addEventListener('submit', async (event) => {
-  event.preventDefault();
-  if (!activeTileId) return;
-  await submitScan(activeTileId, qrInput.value);
-});
 
 startCameraBtn.addEventListener('click', startCamera);
 stopCameraBtn.addEventListener('click', stopCamera);

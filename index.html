@@ -55,28 +55,11 @@
         <div class="camera-box">
           <div id="qr-reader" class="qr-reader"></div>
           <div class="camera-controls">
-            <button id="start-camera-btn" class="btn btn-primary" type="button">Start Camera</button>
+            <button id="start-camera-btn" class="btn btn-primary hidden" type="button">Retry Camera</button>
             <button id="stop-camera-btn" class="btn btn-secondary hidden" type="button">Stop Camera</button>
-            <span id="camera-status" class="camera-status">Camera idle</span>
+            <span id="camera-status" class="camera-status">Starting camera...</span>
           </div>
         </div>
-
-        <form id="manual-scan-form" class="manual-form">
-          <label for="qr-input" class="field-label">Manual / USB QR Scanner Input</label>
-          <div class="manual-row">
-            <input
-              id="qr-input"
-              class="input"
-              type="text"
-              inputmode="text"
-              enterkeyhint="done"
-              placeholder="Scan or enter QR number"
-              autocomplete="off"
-              required
-            />
-            <button id="submit-scan-btn" class="btn btn-primary" type="submit">Save</button>
-          </div>
-        </form>
       </div>
     </div>
   </div>
