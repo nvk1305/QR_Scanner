@@ -144,25 +144,25 @@ function renderTiles() {
       ? formatTimestamp(lastScan.lastScannedAt || lastScan.lastScannedClientIso)
       : 'No scans yet';
 
-    body.append(qrEl, timeEl);
+    const countEl = document.createElement('div');
+    countEl.className = 'scan-count-chip';
+    countEl.textContent = hasData ? `Scanned: ${uniqueCount}` : 'Ready';
+
+    body.append(qrEl, timeEl, countEl);
 
     const footer = document.createElement('div');
     footer.className = 'tile-footer';
 
-    const countEl = document.createElement('span');
-    countEl.className = 'scan-count-chip';
-    countEl.textContent = hasData ? `Scanned: ${uniqueCount}` : 'Ready';
-
     const scanBtn = document.createElement('button');
     scanBtn.type = 'button';
-    scanBtn.className = 'btn btn-primary btn-sm';
-    scanBtn.textContent = 'Scan';
+    scanBtn.className = 'btn btn-primary btn-scan-big';
+    scanBtn.textContent = 'Scan QR';
     scanBtn.addEventListener('click', (event) => {
       event.stopPropagation();
       openScannerModal(tileId);
     });
 
-    footer.append(countEl, scanBtn);
+    footer.append(scanBtn);
     card.append(top, body, footer);
     card.addEventListener('click', () => openScannerModal(tileId));
     tilesGrid.appendChild(card);
