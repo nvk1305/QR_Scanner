@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1020" />
+  <title>Stall Leaderboard — QR Tile Scanner</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="module" src="./leaderboard.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">QR</div>
+        <div>
+          <h1>Stall Leaderboard</h1>
+          <p class="subtitle">Unique scan count at each stall</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div id="connection-pill" class="connection-pill demo" role="status">
+          <span class="conn-dot" aria-hidden="true"></span>
+          <span id="connection-text">Connecting...</span>
+        </div>
+        <a href="./index.html" class="btn btn-secondary btn-nav">← Scanner</a>
+        <a href="./data.html" class="btn btn-secondary btn-nav">Data</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="lb-controls" aria-label="Leaderboard controls">
+        <div class="lb-control-group">
+          <label for="refresh-mode" class="sr-only">Refresh mode</label>
+          <select id="refresh-mode" class="input select-input" aria-label="Refresh mode">
+            <option value="live">Refresh: Real-time (Live)</option>
+            <option value="10000">Refresh: Every 10s</option>
+            <option value="30000">Refresh: Every 30s</option>
+            <option value="manual">Refresh: Manual</option>
+          </select>
+          <button id="refresh-now-btn" class="btn btn-secondary btn-sm" type="button">Refresh Now</button>
+          <button id="copy-link-btn" class="btn btn-primary btn-sm" type="button">Copy Share Link</button>
+        </div>
+        <span id="last-updated" class="row-count-pill">Updated: —</span>
+      </section>
+
+      <section class="lb-summary" aria-label="Event summary">
+        <div class="lb-kpi">
+          <span class="lb-kpi-label">Total Stall Scans</span>
+          <strong id="kpi-total-scans">0</strong>
+        </div>
+        <div class="lb-kpi">
+          <span class="lb-kpi-label">Unique Visitors</span>
+          <strong id="kpi-unique-visitors">0</strong>
+        </div>
+        <div class="lb-kpi">
+          <span class="lb-kpi-label">Leading Stall</span>
+          <strong id="kpi-top-stall" class="lb-kpi-text">—</strong>
+        </div>
+      </section>
+
+      <section class="data-panel" aria-label="Ranked stalls">
+        <div id="leaderboard-list" class="lb-list" role="list"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+</body>
+</html>

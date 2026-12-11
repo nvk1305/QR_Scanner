@@ -35,9 +35,9 @@ let isScanningCamera = false;
 let isSubmittingScan = false;
 let lastFlashedTile = null;
 
-// Map of tileId (1..20) -> latest scan record
+// Map of tileId (1..TILE_COUNT) -> { lastScan, uniqueQrs: Set<string> }
 let tileScans = new Map();
-// Local demo store when Firebase is not yet configured
+// Local demo store when Firebase is not yet configured (keyed by tileId__qrNumber)
 const demoRecords = new Map();
 
 function formatTileLabel(tileId) {
@@ -87,10 +87,14 @@ function rebuildTileMap(records) {
   for (const record of records) {
     const tileId = Number(record.tileId);
     if (tileId < 1 || tileId > TILE_COUNT) continue;
-    const existing = nextMap.get(tileId);
-    if (!existing || getTimestampMs(record) >= getTimestampMs(existing)) {
-      nextMap.set(tileId, record);
+    const entry = nextMap.get(tileId) || { lastScan: null, uniqueQrs: new Set() };
+    if (record.qrNumber) {
+      entry.uniqueQrs.add(String(record.qrNumber));
     }
+    if (!entry.lastScan || getTimestampMs(record) >= getTimestampMs(entry.lastScan)) {
+      entry.lastScan = record;
+    }
+    nextMap.set(tileId, entry);
   }
   tileScans = nextMap;
   renderTiles();
@@ -100,7 +104,9 @@ function renderTiles() {
   tilesGrid.innerHTML = '';
 
   for (let tileId = 1; tileId <= TILE_COUNT; tileId += 1) {
-    const lastScan = tileScans.get(tileId) || null;
+    const tileEntry = tileScans.get(tileId) || null;
+    const lastScan = tileEntry ? tileEntry.lastScan : null;
+    const uniqueCount = tileEntry ? tileEntry.uniqueQrs.size : 0;
     const hasData = Boolean(lastScan);
 
     const card = document.createElement('div');
@@ -145,7 +151,7 @@ function renderTiles() {
 
     const countEl = document.createElement('span');
     countEl.className = 'scan-count-chip';
-    countEl.textContent = hasData ? `Scans: ${lastScan.scanCount}` : 'Ready';
+    countEl.textContent = hasData ? `Scanned: ${uniqueCount}` : 'Ready';
 
     const scanBtn = document.createElement('button');
     scanBtn.type = 'button';
@@ -164,20 +170,21 @@ function renderTiles() {
 }
 
 async function upsertInFirebase(tileId, qrNumber) {
-  const scanRef = ref(db, `${COLLECTION_NAME}/${toDbKey(qrNumber)}`);
+  const scanKey = `${tileId}__${toDbKey(qrNumber)}`;
+  const scanRef = ref(db, `${COLLECTION_NAME}/${scanKey}`);
   const nowIso = new Date().toISOString();
   let action = 'created';
 
-  const txResult = await runTransaction(scanRef, (current) => {
+  await runTransaction(scanRef, (current) => {
     if (current) {
-      action = 'updated';
+      action = 'duplicate';
       return {
         ...current,
         tileId,
         tileName: getTileName(tileId),
         lastScannedAt: serverTimestamp(),
         lastScannedClientIso: nowIso,
-        scanCount: Number(current.scanCount || 1) + 1,
+        scanCount: 1,
       };
     }
 
@@ -194,36 +201,38 @@ async function upsertInFirebase(tileId, qrNumber) {
     };
   });
 
-  const saved = txResult.snapshot.val() || {};
-  return { action, scanCount: Number(saved.scanCount || 1) };
+  return { action };
 }
 
 function upsertInDemoStore(tileId, qrNumber) {
   const nowIso = new Date().toISOString();
-  const existing = demoRecords.get(qrNumber);
+  const scanKey = `${tileId}__${qrNumber}`;
+  const existing = demoRecords.get(scanKey);
 
   if (existing) {
     const updated = {
       ...existing,
       tileId,
+      tileName: getTileName(tileId),
       lastScannedClientIso: nowIso,
-      scanCount: existing.scanCount + 1,
+      scanCount: 1,
     };
-    demoRecords.set(qrNumber, updated);
+    demoRecords.set(scanKey, updated);
     rebuildTileMap(Array.from(demoRecords.values()));
-    return { action: 'updated', scanCount: updated.scanCount };
+    return { action: 'duplicate' };
   }
 
   const created = {
     qrNumber,
     tileId,
+    tileName: getTileName(tileId),
     firstScannedClientIso: nowIso,
     lastScannedClientIso: nowIso,
     scanCount: 1,
   };
-  demoRecords.set(qrNumber, created);
+  demoRecords.set(scanKey, created);
   rebuildTileMap(Array.from(demoRecords.values()));
-  return { action: 'created', scanCount: 1 };
+  return { action: 'created' };
 }
 
 async function submitScan(tileId, rawQrNumber) {
@@ -238,14 +247,20 @@ async function submitScan(tileId, rawQrNumber) {
       ? await upsertInFirebase(tileId, qrNumber)
       : upsertInDemoStore(tileId, qrNumber);
 
-    lastFlashedTile = { tileId, action: result.action };
+    lastFlashedTile = { tileId, action: result.action === 'created' ? 'created' : 'updated' };
     renderTiles();
 
-    const verb = result.action === 'created' ? 'Created new' : 'Updated existing';
-    showToast(
-      `${formatTileLabel(tileId)}: ${verb} QR "${qrNumber}" (Scans: ${result.scanCount})`,
-      result.action,
-    );
+    if (result.action === 'duplicate') {
+      showToast(
+        `${formatTileLabel(tileId)}: QR "${qrNumber}" already scanned here (once per tile)`,
+        'updated',
+      );
+    } else {
+      showToast(
+        `${formatTileLabel(tileId)}: Recorded QR "${qrNumber}"`,
+        'created',
+      );
+    }
 
     setTimeout(() => {
       lastFlashedTile = null;
