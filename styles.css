@@ -1371,6 +1371,13 @@ body.insyte-theme .btn-secondary {
   color: #e2e8f0;
 }
 
+body.insyte-theme .btn-secondary:hover:not(:disabled),
+body.insyte-theme .btn-secondary:focus-visible {
+  background: rgba(24, 58, 128, 0.95);
+  border-color: rgba(56, 189, 248, 0.65);
+  color: #ffffff;
+}
+
 body.insyte-theme .connection-pill.connected {
   background: rgba(16, 185, 129, 0.16);
   border-color: rgba(52, 211, 153, 0.4);
@@ -1381,4 +1388,205 @@ body.insyte-theme .connection-pill.demo {
   background: rgba(245, 183, 0, 0.16);
   border-color: rgba(251, 191, 36, 0.4);
   color: #fcd34d;
+}
+
+/* =========================================================
+   Printable QR Poster (feedback-qr.html)
+   ========================================================= */
+.poster-toolbar {
+  padding: 14px 16px 0;
+  display: flex;
+  justify-content: center;
+}
+
+.poster-toolbar-inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.poster-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px 16px 36px;
+}
+
+.poster-card {
+  width: 100%;
+  max-width: 580px;
+  background: rgba(6, 20, 50, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  border-radius: 24px;
+  padding: 36px 28px;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(0, 6, 24, 0.72), inset 0 1px 0 rgba(125, 211, 252, 0.18);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.poster-accent-bar {
+  width: 160px;
+  margin-bottom: 22px;
+}
+
+.poster-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.poster-bulb {
+  width: 54px;
+  height: 54px;
+  border-radius: 15px;
+}
+
+.poster-brand-text {
+  text-align: left;
+}
+
+.poster-brand-text h1 {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.poster-tagline {
+  margin: 2px 0 0;
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+.poster-heading {
+  margin: 0 0 10px;
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: #fbbf24;
+}
+
+.poster-subtext {
+  margin: 0 0 24px;
+  max-width: 440px;
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: #e2e8f0;
+}
+
+.qr-frame {
+  padding: 18px;
+  background: #ffffff;
+  border-radius: 22px;
+  border: 3px solid rgba(56, 189, 248, 0.65);
+  box-shadow: 0 0 34px rgba(0, 180, 255, 0.28);
+  margin-bottom: 20px;
+}
+
+.qr-code-box {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.qr-code-box img,
+.qr-code-box canvas {
+  display: block;
+}
+
+.poster-url-pill {
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(0, 180, 255, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #7dd3fc;
+  font-size: 0.82rem;
+  font-weight: 600;
+  word-break: break-all;
+  margin-bottom: 18px;
+}
+
+.poster-footer {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+/* Optional Light Ink-Saver Print Mode */
+body.insyte-theme.poster-light-print {
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+body.insyte-theme.poster-light-print .poster-card {
+  background: #ffffff;
+  border: 2px solid #0f172a;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+}
+
+body.insyte-theme.poster-light-print .poster-brand-text h1 {
+  color: #03102b;
+}
+
+body.insyte-theme.poster-light-print .insyte-year {
+  color: #0284c7;
+}
+
+body.insyte-theme.poster-light-print .poster-tagline,
+body.insyte-theme.poster-light-print .poster-subtext,
+body.insyte-theme.poster-light-print .poster-footer {
+  color: #334155;
+}
+
+body.insyte-theme.poster-light-print .poster-heading {
+  color: #b45309;
+}
+
+body.insyte-theme.poster-light-print .poster-bulb {
+  background: #03102b;
+}
+
+body.insyte-theme.poster-light-print .qr-frame {
+  border-color: #03102b;
+  box-shadow: none;
+}
+
+body.insyte-theme.poster-light-print .poster-url-pill {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  body.insyte-theme.qr-poster-page {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    min-height: auto;
+    padding: 0;
+  }
+
+  .poster-wrap {
+    padding: 0;
+  }
+
+  .poster-card {
+    max-width: 100%;
+    box-shadow: none;
+    page-break-inside: avoid;
+  }
 }

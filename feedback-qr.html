@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#03102b" />
+  <title>Insyte 2026 — Feedback QR Poster</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+</head>
+<body class="insyte-theme qr-poster-page">
+  <div class="poster-toolbar no-print">
+    <div class="poster-toolbar-inner">
+      <button id="print-btn" type="button" class="btn btn-primary">Print / Save PDF</button>
+      <button id="download-qr-btn" type="button" class="btn btn-secondary">Download QR PNG</button>
+      <button id="toggle-ink-btn" type="button" class="btn btn-secondary">Switch to Light Print</button>
+    </div>
+  </div>
+
+  <main class="poster-wrap">
+    <section class="poster-card" aria-label="Insyte 2026 Feedback QR Poster">
+      <div class="insyte-accent-bar poster-accent-bar" aria-hidden="true"></div>
+
+      <div class="poster-brand">
+        <div class="brand-icon insyte-bulb-icon poster-bulb" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="32" height="32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M16 4C11.58 4 8 7.58 8 12c0 2.76 1.4 5.2 3.53 6.64.63.43 1.07 1.09 1.2 1.84L13 22h6l.27-1.52c.13-.75.57-1.41 1.2-1.84C22.6 17.2 24 14.76 24 12c0-4.42-3.58-8-8-8Z" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M13 25.5h6M14 28.5h4" stroke="#e2e8f0" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="16" cy="12" r="2.2" fill="#fbbf24"/>
+          </svg>
+        </div>
+        <div class="poster-brand-text">
+          <h1>Insyte <span class="insyte-year">2026</span></h1>
+          <p class="poster-tagline">Imagine. Innovate. Impact.</p>
+        </div>
+      </div>
+
+      <h2 class="poster-heading">Share Your Feedback</h2>
+      <p class="poster-subtext">
+        Scan the QR code below to rate the overall event and share your suggestions. Takes less than 30 seconds — completely anonymous!
+      </p>
+
+      <div class="qr-frame">
+        <div id="qrcode" class="qr-code-box" aria-label="QR code for Insyte 2026 feedback form"></div>
+      </div>
+
+      <div class="poster-url-pill">
+        <span>https://nvk1305.github.io/QR_Scanner/feedback.html</span>
+      </div>
+
+      <p class="poster-footer">Thank you for being part of Insyte 2026!</p>
+    </section>
+  </main>
+
+  <script>
+    const FEEDBACK_URL = 'https://nvk1305.github.io/QR_Scanner/feedback.html';
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const qrContainer = document.getElementById('qrcode');
+      if (typeof window.QRCode !== 'undefined') {
+        new window.QRCode(qrContainer, {
+          text: FEEDBACK_URL,
+          width: 260,
+          height: 260,
+          colorDark: '#03102b',
+          colorLight: '#ffffff',
+          correctLevel: window.QRCode.CorrectLevel.H,
+        });
+      } else {
+        qrContainer.textContent = 'QR library unavailable offline.';
+      }
+
+      document.getElementById('print-btn').addEventListener('click', () => {
+        window.print();
+      });
+
+      const toggleInkBtn = document.getElementById('toggle-ink-btn');
+      toggleInkBtn.addEventListener('click', () => {
+        const isLight = document.body.classList.toggle('poster-light-print');
+        toggleInkBtn.textContent = isLight ? 'Switch to Dark Theme' : 'Switch to Light Print';
+      });
+
+      document.getElementById('download-qr-btn').addEventListener('click', () => {
+        const canvas = qrContainer.querySelector('canvas');
+        const img = qrContainer.querySelector('img');
+        const dataUrl = canvas ? canvas.toDataURL('image/png') : img?.src;
+        if (!dataUrl) return;
+        const link = document.createElement('a');
+        link.href = dataUrl;
+        link.download = 'insyte-2026-feedback-qr.png';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      });
+    });
+  </script>
+</body>
+</html>
