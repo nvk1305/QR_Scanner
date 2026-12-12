@@ -40,20 +40,12 @@
           <strong id="stat-total" class="fb-stat-value">0</strong>
         </div>
         <div class="fb-stat-card">
-          <span class="fb-stat-label">Overall Average</span>
+          <span class="fb-stat-label">Average Rating</span>
           <strong id="stat-overall-avg" class="fb-stat-value">—</strong>
         </div>
         <div class="fb-stat-card">
-          <span class="fb-stat-label">Event Organisation</span>
-          <strong id="stat-org-avg" class="fb-stat-value">—</strong>
-        </div>
-        <div class="fb-stat-card">
-          <span class="fb-stat-label">Schedule Coordination</span>
-          <strong id="stat-sched-avg" class="fb-stat-value">—</strong>
-        </div>
-        <div class="fb-stat-card">
-          <span class="fb-stat-label">Venue &amp; Flow</span>
-          <strong id="stat-venue-avg" class="fb-stat-value">—</strong>
+          <span class="fb-stat-label">With Comments</span>
+          <strong id="stat-comments-count" class="fb-stat-value">0</strong>
         </div>
       </section>
 
@@ -64,7 +56,7 @@
               id="search-input"
               class="input search-input"
               type="search"
-              placeholder="Search name, ID, or comment..."
+              placeholder="Search comments..."
               aria-label="Search responses"
             />
             <select id="sort-select" class="input select-input" aria-label="Sort responses">
@@ -88,20 +80,14 @@
             <thead>
               <tr>
                 <th>#</th>
-                <th class="sticky-col">Registration ID / Name</th>
-                <th>Overall Org</th>
-                <th>Schedule</th>
-                <th>Venue &amp; Flow</th>
-                <th>Registration</th>
-                <th>Staff Support</th>
-                <th>Avg</th>
-                <th>Comments</th>
+                <th>Overall Rating</th>
+                <th>Comments / Suggestions</th>
                 <th>Submitted At</th>
               </tr>
             </thead>
             <tbody id="responses-tbody">
               <tr>
-                <td colspan="10" class="empty-state">Loading feedback responses...</td>
+                <td colspan="4" class="empty-state">Loading feedback responses...</td>
               </tr>
             </tbody>
           </table>

@@ -24,9 +24,7 @@ const toastContainer = document.getElementById('toast-container');
 
 const statTotal = document.getElementById('stat-total');
 const statOverallAvg = document.getElementById('stat-overall-avg');
-const statOrgAvg = document.getElementById('stat-org-avg');
-const statSchedAvg = document.getElementById('stat-sched-avg');
-const statVenueAvg = document.getElementById('stat-venue-avg');
+const statCommentsCount = document.getElementById('stat-comments-count');
 
 let allResponses = [];
 
@@ -41,6 +39,12 @@ function showToast(message, type = 'info') {
   toast.textContent = message;
   toastContainer.appendChild(toast);
   setTimeout(() => toast.remove(), 3800);
+}
+
+function getRatingValue(item) {
+  const raw = item.overallRating ?? item.ratings?.overallOrganization ?? item.averageRating;
+  const num = Number(raw);
+  return Number.isFinite(num) && num > 0 ? num : 0;
 }
 
 function getTimestampMs(item) {
@@ -64,19 +68,19 @@ function formatDate(item) {
   });
 }
 
-function computeAvg(items, getter) {
-  const vals = items.map(getter).filter((v) => typeof v === 'number' && v > 0);
-  if (vals.length === 0) return '—';
-  const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
-  return `${avg.toFixed(2)} / 5`;
-}
-
 function updateSummary(items) {
   statTotal.textContent = String(items.length);
-  statOverallAvg.textContent = computeAvg(items, (r) => Number(r.averageRating));
-  statOrgAvg.textContent = computeAvg(items, (r) => Number(r.ratings?.overallOrganization));
-  statSchedAvg.textContent = computeAvg(items, (r) => Number(r.ratings?.scheduleCoordination));
-  statVenueAvg.textContent = computeAvg(items, (r) => Number(r.ratings?.venueAndFlow));
+
+  const ratings = items.map(getRatingValue).filter((v) => v > 0);
+  if (ratings.length === 0) {
+    statOverallAvg.textContent = '—';
+  } else {
+    const avg = ratings.reduce((a, b) => a + b, 0) / ratings.length;
+    statOverallAvg.textContent = `${avg.toFixed(2)} / 5`;
+  }
+
+  const withComments = items.filter((item) => (item.comments || '').trim().length > 0).length;
+  statCommentsCount.textContent = String(withComments);
 }
 
 function getFilteredAndSorted() {
@@ -85,25 +89,18 @@ function getFilteredAndSorted() {
 
   const filtered = allResponses.filter((item) => {
     if (!query) return true;
-    const attendee = (item.attendee || '').toLowerCase();
     const comments = (item.comments || '').toLowerCase();
-    return attendee.includes(query) || comments.includes(query);
+    return comments.includes(query);
   });
 
   filtered.sort((a, b) => {
     if (sortMode === 'oldest') return getTimestampMs(a) - getTimestampMs(b);
-    if (sortMode === 'rating_desc') return (b.averageRating || 0) - (a.averageRating || 0);
-    if (sortMode === 'rating_asc') return (a.averageRating || 0) - (b.averageRating || 0);
+    if (sortMode === 'rating_desc') return getRatingValue(b) - getRatingValue(a);
+    if (sortMode === 'rating_asc') return getRatingValue(a) - getRatingValue(b);
     return getTimestampMs(b) - getTimestampMs(a);
   });
 
   return filtered;
-}
-
-function renderStarsBadge(val) {
-  const num = Number(val);
-  if (!num) return '—';
-  return `${num} ★`;
 }
 
 function renderTable() {
@@ -115,7 +112,7 @@ function renderTable() {
     responsesTbody.innerHTML = '';
     const tr = document.createElement('tr');
     const td = document.createElement('td');
-    td.colSpan = 10;
+    td.colSpan = 4;
     td.className = 'empty-state';
     td.textContent = allResponses.length === 0
       ? 'No feedback responses submitted yet.'
@@ -128,17 +125,11 @@ function renderTable() {
   responsesTbody.innerHTML = '';
   rows.forEach((item, index) => {
     const tr = document.createElement('tr');
-    const r = item.ratings || {};
+    const rating = getRatingValue(item);
 
     const cells = [
       { text: String(index + 1) },
-      { text: item.attendee || '—', className: 'sticky-col fw-bold' },
-      { text: renderStarsBadge(r.overallOrganization) },
-      { text: renderStarsBadge(r.scheduleCoordination) },
-      { text: renderStarsBadge(r.venueAndFlow) },
-      { text: renderStarsBadge(r.registrationExperience) },
-      { text: renderStarsBadge(r.volunteerSupport) },
-      { text: item.averageRating ? `${Number(item.averageRating).toFixed(2)}` : '—', className: 'fw-bold' },
+      { text: rating ? `${rating} ★` : '—', className: 'fw-bold' },
       { text: item.comments || '—', className: 'comment-cell' },
       { text: formatDate(item), className: 'cell-ts' },
     ];
@@ -169,37 +160,22 @@ function downloadExcel() {
     return;
   }
 
-  const exportRows = rows.map((item, idx) => {
-    const r = item.ratings || {};
-    return {
-      '#': idx + 1,
-      'Registration ID / Name': item.attendee || '',
-      'Overall Event Organisation (1-5)': r.overallOrganization ?? '',
-      'Schedule & Event Coordination (1-5)': r.scheduleCoordination ?? '',
-      'Venue, Setup & Crowd Flow (1-5)': r.venueAndFlow ?? '',
-      'Registration & Check-in Experience (1-5)': r.registrationExperience ?? '',
-      'Staff & Volunteer Support (1-5)': r.volunteerSupport ?? '',
-      'Average Rating': item.averageRating ?? '',
-      'Comments / Suggestions': item.comments || '',
-      'Submitted At': formatDate(item),
-    };
-  });
+  const exportRows = rows.map((item, idx) => ({
+    '#': idx + 1,
+    'Overall Rating (1-5)': getRatingValue(item) || '',
+    'Comments / Suggestions': item.comments || '',
+    'Submitted At': formatDate(item),
+  }));
 
   const dateStamp = new Date().toISOString().slice(0, 10);
 
   if (typeof window.XLSX !== 'undefined') {
     const worksheet = window.XLSX.utils.json_to_sheet(exportRows);
     worksheet['!cols'] = [
-      { wch: 5 },
-      { wch: 26 },
-      { wch: 26 },
-      { wch: 30 },
-      { wch: 28 },
-      { wch: 32 },
-      { wch: 26 },
-      { wch: 14 },
-      { wch: 45 },
+      { wch: 6 },
       { wch: 22 },
+      { wch: 55 },
+      { wch: 24 },
     ];
     const workbook = window.XLSX.utils.book_new();
     window.XLSX.utils.book_append_sheet(workbook, worksheet, 'INSYTE 2026 Feedback');
@@ -208,7 +184,6 @@ function downloadExcel() {
     return;
   }
 
-  // Fallback to UTF-8 BOM CSV (opens cleanly in Excel) if SheetJS CDN is unavailable
   const headers = Object.keys(exportRows[0]);
   const csvLines = [
     headers.map(escapeCsvCell).join(','),
