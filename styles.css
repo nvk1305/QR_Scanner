@@ -1566,27 +1566,75 @@ body.insyte-theme.poster-light-print .poster-url-pill {
 
 @media print {
   @page {
-    margin: 12mm;
+    size: A4 portrait;
+    margin: 0;
   }
 
   .no-print {
     display: none !important;
   }
 
+  html,
   body.insyte-theme.qr-poster-page {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
-    min-height: auto;
+    width: 210mm;
+    height: 297mm;
+    margin: 0;
     padding: 0;
+    overflow: hidden;
   }
 
   .poster-wrap {
+    width: 210mm;
+    height: 297mm;
     padding: 0;
+    margin: 0;
   }
 
   .poster-card {
-    max-width: 100%;
+    width: 210mm;
+    height: 297mm;
+    max-width: none;
+    border-radius: 0;
+    border: 0;
+    padding: 24mm 18mm;
+    justify-content: center;
     box-shadow: none;
     page-break-inside: avoid;
+  }
+
+  .poster-brand-text h1 {
+    font-size: 3rem;
+  }
+
+  .poster-tagline {
+    font-size: 1.25rem;
+  }
+
+  .poster-heading {
+    font-size: 2.5rem;
+    margin-bottom: 14px;
+  }
+
+  .poster-subtext {
+    font-size: 1.2rem;
+    max-width: 150mm;
+    margin-bottom: 34px;
+  }
+
+  .qr-frame {
+    padding: 24px;
+    margin-bottom: 28px;
+  }
+
+  .qr-code-box img,
+  .qr-code-box canvas {
+    width: 340px !important;
+    height: 340px !important;
+  }
+
+  .poster-footer {
+    font-size: 1.15rem;
   }
 }

@@ -7,11 +7,14 @@
   <title>Insyte 2026 — Feedback QR Poster</title>
   <link rel="stylesheet" href="./styles.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
 <body class="insyte-theme qr-poster-page">
   <div class="poster-toolbar no-print">
     <div class="poster-toolbar-inner">
-      <button id="print-btn" type="button" class="btn btn-primary">Print / Save PDF</button>
+      <button id="download-pdf-btn" type="button" class="btn btn-primary">Download A4 PDF</button>
+      <button id="print-btn" type="button" class="btn btn-secondary">Print / Save PDF</button>
       <button id="download-qr-btn" type="button" class="btn btn-secondary">Download QR PNG</button>
       <button id="toggle-ink-btn" type="button" class="btn btn-secondary">Switch to Light Print</button>
     </div>
@@ -44,10 +47,6 @@
         <div id="qrcode" class="qr-code-box" aria-label="QR code for Insyte 2026 feedback form"></div>
       </div>
 
-      <div class="poster-url-pill">
-        <span>https://nvk1305.github.io/QR_Scanner/feedback.html</span>
-      </div>
-
       <p class="poster-footer">Thank you for being part of Insyte 2026!</p>
     </section>
   </main>
@@ -72,6 +71,38 @@
 
       document.getElementById('print-btn').addEventListener('click', () => {
         window.print();
+      });
+
+      const downloadPdfBtn = document.getElementById('download-pdf-btn');
+      downloadPdfBtn.addEventListener('click', async () => {
+        if (typeof window.html2canvas === 'undefined' || !window.jspdf?.jsPDF) {
+          window.print();
+          return;
+        }
+        downloadPdfBtn.disabled = true;
+        downloadPdfBtn.textContent = 'Generating PDF...';
+        try {
+          const posterCard = document.querySelector('.poster-card');
+          const canvas = await window.html2canvas(posterCard, {
+            scale: 3,
+            useCORS: true,
+            backgroundColor: document.body.classList.contains('poster-light-print')
+              ? '#ffffff'
+              : '#03102b',
+          });
+          const imgData = canvas.toDataURL('image/png');
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF({
+            orientation: 'portrait',
+            unit: 'mm',
+            format: 'a4',
+          });
+          pdf.addImage(imgData, 'PNG', 0, 0, 210, 297);
+          pdf.save('Insyte-2026-Feedback-QR-A4.pdf');
+        } finally {
+          downloadPdfBtn.disabled = false;
+          downloadPdfBtn.textContent = 'Download A4 PDF';
+        }
       });
 
       const toggleInkBtn = document.getElementById('toggle-ink-btn');
