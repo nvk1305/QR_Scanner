@@ -13,7 +13,9 @@
 <body class="insyte-theme qr-poster-page">
   <div class="poster-toolbar no-print">
     <div class="poster-toolbar-inner">
-      <button id="download-pdf-btn" type="button" class="btn btn-primary">Download A4 PDF</button>
+      <button id="download-portrait-btn" type="button" class="btn btn-primary">Download A4 Portrait PDF</button>
+      <button id="download-landscape-btn" type="button" class="btn btn-primary">Download A4 Landscape PDF</button>
+      <button id="toggle-orientation-btn" type="button" class="btn btn-secondary">Preview: Landscape</button>
       <button id="print-btn" type="button" class="btn btn-secondary">Print / Save PDF</button>
       <button id="download-qr-btn" type="button" class="btn btn-secondary">Download QR PNG</button>
       <button id="toggle-ink-btn" type="button" class="btn btn-secondary">Switch to Light Print</button>
@@ -21,46 +23,142 @@
   </div>
 
   <main class="poster-wrap">
-    <section class="poster-card" aria-label="Insyte 2026 Feedback QR Poster">
-      <div class="insyte-accent-bar poster-accent-bar" aria-hidden="true"></div>
+    <section id="poster-card" class="poster-card" aria-label="Insyte 2026 Feedback QR Poster">
+      <div class="poster-info-col">
+        <div class="insyte-accent-bar poster-accent-bar" aria-hidden="true"></div>
 
-      <div class="poster-brand">
-        <div class="brand-icon insyte-bulb-icon poster-bulb" aria-hidden="true">
-          <svg viewBox="0 0 32 32" width="32" height="32" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M16 4C11.58 4 8 7.58 8 12c0 2.76 1.4 5.2 3.53 6.64.63.43 1.07 1.09 1.2 1.84L13 22h6l.27-1.52c.13-.75.57-1.41 1.2-1.84C22.6 17.2 24 14.76 24 12c0-4.42-3.58-8-8-8Z" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M13 25.5h6M14 28.5h4" stroke="#e2e8f0" stroke-width="2.2" stroke-linecap="round"/>
-            <circle cx="16" cy="12" r="2.2" fill="#fbbf24"/>
-          </svg>
+        <div class="poster-brand">
+          <div class="brand-icon insyte-bulb-icon poster-bulb" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="34" height="34" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M16 4C11.58 4 8 7.58 8 12c0 2.76 1.4 5.2 3.53 6.64.63.43 1.07 1.09 1.2 1.84L13 22h6l.27-1.52c.13-.75.57-1.41 1.2-1.84C22.6 17.2 24 14.76 24 12c0-4.42-3.58-8-8-8Z" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M13 25.5h6M14 28.5h4" stroke="#e2e8f0" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="16" cy="12" r="2.2" fill="#fbbf24"/>
+            </svg>
+          </div>
+          <div class="poster-brand-text">
+            <h1>Insyte <span class="insyte-year">2026</span></h1>
+            <p class="poster-tagline">Imagine. Innovate. Impact.</p>
+          </div>
         </div>
-        <div class="poster-brand-text">
-          <h1>Insyte <span class="insyte-year">2026</span></h1>
-          <p class="poster-tagline">Imagine. Innovate. Impact.</p>
-        </div>
+
+        <h2 class="poster-heading">Share Your Feedback</h2>
+        <p class="poster-subtext">
+          Scan the QR code to rate the overall event and share your suggestions. Takes less than 30 seconds — completely anonymous!
+        </p>
+
+        <p class="poster-footer">Thank you for being part of Insyte 2026!</p>
       </div>
 
-      <h2 class="poster-heading">Share Your Feedback</h2>
-      <p class="poster-subtext">
-        Scan the QR code below to rate the overall event and share your suggestions. Takes less than 30 seconds — completely anonymous!
-      </p>
-
-      <div class="qr-frame">
-        <div id="qrcode" class="qr-code-box" aria-label="QR code for Insyte 2026 feedback form"></div>
+      <div class="poster-qr-col">
+        <div class="qr-frame">
+          <div id="qrcode" class="qr-code-box" aria-label="QR code for Insyte 2026 feedback form"></div>
+        </div>
+        <span class="poster-scan-badge">Scan with Phone Camera</span>
       </div>
-
-      <p class="poster-footer">Thank you for being part of Insyte 2026!</p>
     </section>
   </main>
 
   <script>
     const FEEDBACK_URL = 'https://nvk1305.github.io/QR_Scanner/feedback.html';
 
+    // Exact A4 proportions at 96 DPI (210mm x 297mm) so PDF export never stretches elements
+    const A4_PX = {
+      portrait: { width: 794, height: 1123, mmW: 210, mmH: 297 },
+      landscape: { width: 1123, height: 794, mmW: 297, mmH: 210 },
+    };
+
+    function syncPrintPageSize(orientation) {
+      let styleEl = document.getElementById('dynamic-page-size');
+      if (!styleEl) {
+        styleEl = document.createElement('style');
+        styleEl.id = 'dynamic-page-size';
+        document.head.appendChild(styleEl);
+      }
+      styleEl.textContent = `@media print { @page { size: A4 ${orientation}; margin: 0; } }`;
+    }
+
+    async function exportA4Pdf(orientation, triggerBtn, originalLabel) {
+      if (typeof window.html2canvas === 'undefined' || !window.jspdf?.jsPDF) {
+        syncPrintPageSize(orientation);
+        window.print();
+        return;
+      }
+
+      const spec = A4_PX[orientation];
+      const isLight = document.body.classList.contains('poster-light-print');
+      const sourceCard = document.getElementById('poster-card');
+
+      triggerBtn.disabled = true;
+      triggerBtn.textContent = 'Generating PDF...';
+
+      const stage = document.createElement('div');
+      stage.className = [
+        'insyte-theme',
+        'qr-poster-page',
+        'pdf-export-stage',
+        orientation === 'landscape' ? 'poster-landscape' : 'poster-portrait',
+        isLight ? 'poster-light-print' : '',
+      ].filter(Boolean).join(' ');
+
+      stage.style.width = `${spec.width}px`;
+      stage.style.height = `${spec.height}px`;
+
+      const clonedCard = sourceCard.cloneNode(true);
+      clonedCard.removeAttribute('id');
+
+      // Ensure QR image/canvas is copied cleanly into the clone
+      const sourceCanvas = sourceCard.querySelector('#qrcode canvas');
+      const sourceImg = sourceCard.querySelector('#qrcode img');
+      const clonedQrBox = clonedCard.querySelector('#qrcode');
+      if (clonedQrBox && (sourceCanvas || sourceImg)) {
+        clonedQrBox.innerHTML = '';
+        const img = document.createElement('img');
+        img.src = sourceCanvas ? sourceCanvas.toDataURL('image/png') : sourceImg.src;
+        img.alt = 'QR code for Insyte 2026 feedback form';
+        clonedQrBox.appendChild(img);
+      }
+
+      stage.appendChild(clonedCard);
+      document.body.appendChild(stage);
+
+      try {
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+        const canvas = await window.html2canvas(stage, {
+          scale: 2.5,
+          useCORS: true,
+          width: spec.width,
+          height: spec.height,
+          windowWidth: spec.width,
+          windowHeight: spec.height,
+          backgroundColor: isLight ? '#ffffff' : '#020c24',
+        });
+
+        const imgData = canvas.toDataURL('image/png');
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({
+          orientation,
+          unit: 'mm',
+          format: 'a4',
+        });
+
+        pdf.addImage(imgData, 'PNG', 0, 0, spec.mmW, spec.mmH);
+        const fileTag = orientation === 'landscape' ? 'Landscape' : 'Portrait';
+        pdf.save(`Insyte-2026-Feedback-QR-A4-${fileTag}.pdf`);
+      } finally {
+        stage.remove();
+        triggerBtn.disabled = false;
+        triggerBtn.textContent = originalLabel;
+      }
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       const qrContainer = document.getElementById('qrcode');
       if (typeof window.QRCode !== 'undefined') {
         new window.QRCode(qrContainer, {
           text: FEEDBACK_URL,
-          width: 260,
-          height: 260,
+          width: 320,
+          height: 320,
           colorDark: '#03102b',
           colorLight: '#ffffff',
           correctLevel: window.QRCode.CorrectLevel.H,
@@ -69,41 +167,30 @@
         qrContainer.textContent = 'QR library unavailable offline.';
       }
 
+      syncPrintPageSize('portrait');
+
+      const toggleOrientationBtn = document.getElementById('toggle-orientation-btn');
+      toggleOrientationBtn.addEventListener('click', () => {
+        const isLandscape = document.body.classList.toggle('poster-landscape');
+        toggleOrientationBtn.textContent = isLandscape ? 'Preview: Portrait' : 'Preview: Landscape';
+        syncPrintPageSize(isLandscape ? 'landscape' : 'portrait');
+      });
+
       document.getElementById('print-btn').addEventListener('click', () => {
+        const isLandscape = document.body.classList.contains('poster-landscape');
+        syncPrintPageSize(isLandscape ? 'landscape' : 'portrait');
         window.print();
       });
 
-      const downloadPdfBtn = document.getElementById('download-pdf-btn');
-      downloadPdfBtn.addEventListener('click', async () => {
-        if (typeof window.html2canvas === 'undefined' || !window.jspdf?.jsPDF) {
-          window.print();
-          return;
-        }
-        downloadPdfBtn.disabled = true;
-        downloadPdfBtn.textContent = 'Generating PDF...';
-        try {
-          const posterCard = document.querySelector('.poster-card');
-          const canvas = await window.html2canvas(posterCard, {
-            scale: 3,
-            useCORS: true,
-            backgroundColor: document.body.classList.contains('poster-light-print')
-              ? '#ffffff'
-              : '#03102b',
-          });
-          const imgData = canvas.toDataURL('image/png');
-          const { jsPDF } = window.jspdf;
-          const pdf = new jsPDF({
-            orientation: 'portrait',
-            unit: 'mm',
-            format: 'a4',
-          });
-          pdf.addImage(imgData, 'PNG', 0, 0, 210, 297);
-          pdf.save('Insyte-2026-Feedback-QR-A4.pdf');
-        } finally {
-          downloadPdfBtn.disabled = false;
-          downloadPdfBtn.textContent = 'Download A4 PDF';
-        }
-      });
+      const portraitBtn = document.getElementById('download-portrait-btn');
+      portraitBtn.addEventListener('click', () =>
+        exportA4Pdf('portrait', portraitBtn, 'Download A4 Portrait PDF'),
+      );
+
+      const landscapeBtn = document.getElementById('download-landscape-btn');
+      landscapeBtn.addEventListener('click', () =>
+        exportA4Pdf('landscape', landscapeBtn, 'Download A4 Landscape PDF'),
+      );
 
       const toggleInkBtn = document.getElementById('toggle-ink-btn');
       toggleInkBtn.addEventListener('click', () => {

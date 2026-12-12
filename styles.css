@@ -1425,11 +1425,26 @@ body.insyte-theme .connection-pill.demo {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
+  gap: 22px;
+}
+
+.poster-info-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.poster-qr-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
 }
 
 .poster-accent-bar {
   width: 160px;
-  margin-bottom: 22px;
+  margin-bottom: 20px;
 }
 
 .poster-brand {
@@ -1437,12 +1452,12 @@ body.insyte-theme .connection-pill.demo {
   align-items: center;
   justify-content: center;
   gap: 14px;
-  margin-bottom: 22px;
+  margin-bottom: 20px;
 }
 
 .poster-bulb {
-  width: 54px;
-  height: 54px;
+  width: 56px;
+  height: 56px;
   border-radius: 15px;
 }
 
@@ -1452,30 +1467,30 @@ body.insyte-theme .connection-pill.demo {
 
 .poster-brand-text h1 {
   margin: 0;
-  font-size: 2rem;
+  font-size: 2.15rem;
   font-weight: 900;
   letter-spacing: -0.02em;
   color: #ffffff;
 }
 
 .poster-tagline {
-  margin: 2px 0 0;
-  font-size: 0.96rem;
+  margin: 3px 0 0;
+  font-size: 0.98rem;
   font-weight: 600;
   color: #cbd5e1;
 }
 
 .poster-heading {
   margin: 0 0 10px;
-  font-size: 1.75rem;
+  font-size: 1.85rem;
   font-weight: 800;
   color: #fbbf24;
 }
 
 .poster-subtext {
-  margin: 0 0 24px;
+  margin: 0 0 18px;
   max-width: 440px;
-  font-size: 0.98rem;
+  font-size: 1rem;
   line-height: 1.55;
   color: #e2e8f0;
 }
@@ -1486,7 +1501,6 @@ body.insyte-theme .connection-pill.demo {
   border-radius: 22px;
   border: 3px solid rgba(56, 189, 248, 0.65);
   box-shadow: 0 0 34px rgba(0, 180, 255, 0.28);
-  margin-bottom: 20px;
 }
 
 .qr-code-box {
@@ -1498,78 +1512,266 @@ body.insyte-theme .connection-pill.demo {
 .qr-code-box img,
 .qr-code-box canvas {
   display: block;
+  width: 260px;
+  height: 260px;
 }
 
-.poster-url-pill {
-  padding: 8px 16px;
+.poster-scan-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 16px;
   border-radius: 999px;
   background: rgba(0, 180, 255, 0.14);
   border: 1px solid rgba(56, 189, 248, 0.35);
   color: #7dd3fc;
-  font-size: 0.82rem;
-  font-weight: 600;
-  word-break: break-all;
-  margin-bottom: 18px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 
 .poster-footer {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   font-weight: 600;
   color: #94a3b8;
 }
 
+/* Landscape Preview & Export Layout */
+body.poster-landscape .poster-card,
+.pdf-export-stage.poster-landscape .poster-card {
+  max-width: 960px;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: center;
+  gap: 36px;
+  text-align: left;
+  padding: 40px 44px;
+}
+
+body.poster-landscape .poster-info-col,
+.pdf-export-stage.poster-landscape .poster-info-col {
+  align-items: flex-start;
+}
+
+body.poster-landscape .poster-brand,
+.pdf-export-stage.poster-landscape .poster-brand {
+  justify-content: flex-start;
+}
+
+body.poster-landscape .poster-subtext,
+.pdf-export-stage.poster-landscape .poster-subtext {
+  max-width: 480px;
+  margin-bottom: 24px;
+}
+
+/* Off-screen exact-A4 PDF Capture Stage (zero stretching) */
+.pdf-export-stage {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+  background-color: #020c24;
+  background-image:
+    radial-gradient(circle at 14% 18%, rgba(245, 183, 0, 0.2), transparent 38%),
+    radial-gradient(circle at 86% 24%, rgba(0, 180, 255, 0.26), transparent 44%),
+    radial-gradient(circle at 74% 82%, rgba(56, 189, 248, 0.16), transparent 42%),
+    linear-gradient(155deg, #020c24 0%, #05183f 52%, #03102b 100%);
+}
+
+.pdf-export-stage .poster-card {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  border-radius: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.pdf-export-stage.poster-portrait .poster-card {
+  padding: 72px 64px;
+  gap: 34px;
+}
+
+.pdf-export-stage.poster-portrait .poster-accent-bar {
+  width: 200px;
+  height: 5px;
+  margin-bottom: 28px;
+}
+
+.pdf-export-stage.poster-portrait .poster-bulb {
+  width: 72px;
+  height: 72px;
+}
+
+.pdf-export-stage.poster-portrait .poster-bulb svg {
+  width: 42px;
+  height: 42px;
+}
+
+.pdf-export-stage.poster-portrait .poster-brand-text h1 {
+  font-size: 3.1rem;
+}
+
+.pdf-export-stage.poster-portrait .poster-tagline {
+  font-size: 1.25rem;
+}
+
+.pdf-export-stage.poster-portrait .poster-heading {
+  font-size: 2.65rem;
+  margin-bottom: 14px;
+}
+
+.pdf-export-stage.poster-portrait .poster-subtext {
+  max-width: 580px;
+  font-size: 1.25rem;
+  margin-bottom: 12px;
+}
+
+.pdf-export-stage.poster-portrait .qr-frame {
+  padding: 24px;
+}
+
+.pdf-export-stage.poster-portrait .qr-code-box img,
+.pdf-export-stage.poster-portrait .qr-code-box canvas {
+  width: 340px;
+  height: 340px;
+}
+
+.pdf-export-stage.poster-portrait .poster-scan-badge {
+  font-size: 1.05rem;
+  padding: 9px 22px;
+}
+
+.pdf-export-stage.poster-portrait .poster-footer {
+  font-size: 1.15rem;
+}
+
+.pdf-export-stage.poster-landscape .poster-card {
+  padding: 64px 72px;
+  gap: 48px;
+}
+
+.pdf-export-stage.poster-landscape .poster-accent-bar {
+  width: 210px;
+  height: 5px;
+  margin-bottom: 26px;
+}
+
+.pdf-export-stage.poster-landscape .poster-bulb {
+  width: 74px;
+  height: 74px;
+}
+
+.pdf-export-stage.poster-landscape .poster-bulb svg {
+  width: 44px;
+  height: 44px;
+}
+
+.pdf-export-stage.poster-landscape .poster-brand-text h1 {
+  font-size: 3.25rem;
+}
+
+.pdf-export-stage.poster-landscape .poster-tagline {
+  font-size: 1.3rem;
+}
+
+.pdf-export-stage.poster-landscape .poster-heading {
+  font-size: 2.75rem;
+  margin-bottom: 16px;
+}
+
+.pdf-export-stage.poster-landscape .poster-subtext {
+  max-width: 520px;
+  font-size: 1.25rem;
+  margin-bottom: 28px;
+}
+
+.pdf-export-stage.poster-landscape .poster-footer {
+  font-size: 1.15rem;
+}
+
+.pdf-export-stage.poster-landscape .qr-frame {
+  padding: 24px;
+}
+
+.pdf-export-stage.poster-landscape .qr-code-box img,
+.pdf-export-stage.poster-landscape .qr-code-box canvas {
+  width: 350px;
+  height: 350px;
+}
+
+.pdf-export-stage.poster-landscape .poster-scan-badge {
+  font-size: 1.05rem;
+  padding: 9px 22px;
+}
+
 /* Optional Light Ink-Saver Print Mode */
-body.insyte-theme.poster-light-print {
-  background: #f8fafc;
+body.insyte-theme.poster-light-print,
+.pdf-export-stage.poster-light-print {
+  background: #ffffff;
+  background-image: none;
   color: #0f172a;
 }
 
-body.insyte-theme.poster-light-print .poster-card {
+body.insyte-theme.poster-light-print .poster-card,
+.pdf-export-stage.poster-light-print .poster-card {
   background: #ffffff;
   border: 2px solid #0f172a;
   box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
 }
 
-body.insyte-theme.poster-light-print .poster-brand-text h1 {
+.pdf-export-stage.poster-light-print .poster-card {
+  border: 0;
+  box-shadow: none;
+}
+
+body.insyte-theme.poster-light-print .poster-brand-text h1,
+.pdf-export-stage.poster-light-print .poster-brand-text h1 {
   color: #03102b;
 }
 
-body.insyte-theme.poster-light-print .insyte-year {
+body.insyte-theme.poster-light-print .insyte-year,
+.pdf-export-stage.poster-light-print .insyte-year {
   color: #0284c7;
 }
 
 body.insyte-theme.poster-light-print .poster-tagline,
 body.insyte-theme.poster-light-print .poster-subtext,
-body.insyte-theme.poster-light-print .poster-footer {
+body.insyte-theme.poster-light-print .poster-footer,
+.pdf-export-stage.poster-light-print .poster-tagline,
+.pdf-export-stage.poster-light-print .poster-subtext,
+.pdf-export-stage.poster-light-print .poster-footer {
   color: #334155;
 }
 
-body.insyte-theme.poster-light-print .poster-heading {
+body.insyte-theme.poster-light-print .poster-heading,
+.pdf-export-stage.poster-light-print .poster-heading {
   color: #b45309;
 }
 
-body.insyte-theme.poster-light-print .poster-bulb {
+body.insyte-theme.poster-light-print .poster-bulb,
+.pdf-export-stage.poster-light-print .poster-bulb {
   background: #03102b;
 }
 
-body.insyte-theme.poster-light-print .qr-frame {
+body.insyte-theme.poster-light-print .qr-frame,
+.pdf-export-stage.poster-light-print .qr-frame {
   border-color: #03102b;
   box-shadow: none;
 }
 
-body.insyte-theme.poster-light-print .poster-url-pill {
+body.insyte-theme.poster-light-print .poster-scan-badge,
+.pdf-export-stage.poster-light-print .poster-scan-badge {
   background: #f1f5f9;
   border-color: #cbd5e1;
   color: #0f172a;
 }
 
 @media print {
-  @page {
-    size: A4 portrait;
-    margin: 0;
-  }
-
   .no-print {
     display: none !important;
   }
@@ -1578,30 +1780,34 @@ body.insyte-theme.poster-light-print .poster-url-pill {
   body.insyte-theme.qr-poster-page {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
-    width: 210mm;
-    height: 297mm;
+    width: 100%;
+    height: 100%;
     margin: 0;
     padding: 0;
     overflow: hidden;
   }
 
   .poster-wrap {
-    width: 210mm;
-    height: 297mm;
+    width: 100vw;
+    height: 100vh;
     padding: 0;
     margin: 0;
   }
 
   .poster-card {
-    width: 210mm;
-    height: 297mm;
+    width: 100%;
+    height: 100%;
     max-width: none;
     border-radius: 0;
     border: 0;
-    padding: 24mm 18mm;
-    justify-content: center;
+    padding: 20mm 18mm;
     box-shadow: none;
     page-break-inside: avoid;
+  }
+
+  body.poster-landscape .poster-card {
+    padding: 18mm 20mm;
+    gap: 16mm;
   }
 
   .poster-brand-text h1 {
@@ -1619,19 +1825,18 @@ body.insyte-theme.poster-light-print .poster-url-pill {
 
   .poster-subtext {
     font-size: 1.2rem;
-    max-width: 150mm;
-    margin-bottom: 34px;
+    max-width: 145mm;
+    margin-bottom: 24px;
   }
 
   .qr-frame {
-    padding: 24px;
-    margin-bottom: 28px;
+    padding: 22px;
   }
 
   .qr-code-box img,
   .qr-code-box canvas {
-    width: 340px !important;
-    height: 340px !important;
+    width: 320px !important;
+    height: 320px !important;
   }
 
   .poster-footer {
